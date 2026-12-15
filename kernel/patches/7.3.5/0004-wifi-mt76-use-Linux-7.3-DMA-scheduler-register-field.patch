@@ -1,0 +1,20 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: TB375FC contributors <tb375fc@users.noreply.github.com>
+Date: Tue, 15 Dec 2026 00:13:25 -0300
+Subject: [PATCH] wifi: mt76: use Linux 7.3 DMA scheduler register field for
+ MT7921 SoC
+
+
+diff --git a/drivers/net/wireless/mediatek/mt76/mt7921/soc.c b/drivers/net/wireless/mediatek/mt76/mt7921/soc.c
+index 5210a9510..0e108d96b 100644
+--- a/drivers/net/wireless/mediatek/mt76/mt7921/soc.c
++++ b/drivers/net/wireless/mediatek/mt76/mt7921/soc.c
+@@ -699,7 +699,7 @@ void mt7921_soc_dmashdl_init(struct mt792x_dev *dev)
+ 	/* Groups 0, 1, 2 and 15, and an ACK from HIF every 4 */
+ 	mt76_wr(dev, MT_DMASHDL_OPTIONAL, 0x00048007);
+ 
+-	mt76_set(dev, MT_WFDMA0_GLO_CFG_EXT0, MT_WFDMA0_CSR_TX_DMASHDL_ENABLE);
++	mt76_set(dev, MT_WFDMA0_GLO_CFG_EXT0, MT_WFDMA0_GLO_CFG_EXT0_CSR_TX_DMASHDL_EN);
+ }
+ 
+ #define PREFETCH(base, depth)	((base) << 16 | (depth))

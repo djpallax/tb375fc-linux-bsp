@@ -1,0 +1,524 @@
+Patch	Target	License
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	Documentation/devicetree/bindings/arm/mediatek/mediatek,mmsys.yaml	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	Documentation/devicetree/bindings/clock/mediatek,mt6897-clock.yaml	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	Documentation/devicetree/bindings/clock/mediatek,mt6897-sys-clock.yaml	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	Documentation/devicetree/bindings/display/mediatek/mediatek,dsc.yaml	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	Documentation/devicetree/bindings/display/mediatek/mediatek,dsi.yaml	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	Documentation/devicetree/bindings/display/mediatek/mediatek,ovl-2l.yaml	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	Documentation/devicetree/bindings/display/panel/novatek,nt36532.yaml	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	Documentation/devicetree/bindings/gpu/arm,mali-valhall-csf.yaml	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	Documentation/devicetree/bindings/i2c/i2c-mt65xx.yaml	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	Documentation/devicetree/bindings/iio/adc/mediatek,mt6359-auxadc.yaml	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	Documentation/devicetree/bindings/input/mediatek,mt6779-keypad.yaml	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	Documentation/devicetree/bindings/input/mediatek,pmic-keys.yaml	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	Documentation/devicetree/bindings/input/oneplus,pogo-keyboard.yaml	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	Documentation/devicetree/bindings/input/touchscreen/novatek,nt36532-ts.yaml	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	Documentation/devicetree/bindings/iommu/mediatek,iommu.yaml	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	Documentation/devicetree/bindings/mailbox/mediatek,mt8196-gpueb-mbox.yaml	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	Documentation/devicetree/bindings/media/mediatek,mt6897-vcodec-dec.yaml	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	Documentation/devicetree/bindings/memory-controllers/mediatek,smi-common.yaml	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	Documentation/devicetree/bindings/memory-controllers/mediatek,smi-larb.yaml	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	Documentation/devicetree/bindings/mfd/mediatek,mt6363.yaml	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	Documentation/devicetree/bindings/mfd/mediatek,mt6375.yaml	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	Documentation/devicetree/bindings/mfd/mediatek,mt6685.yaml	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	Documentation/devicetree/bindings/mfd/mediatek,mt8195-scpsys.yaml	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	Documentation/devicetree/bindings/mfd/syscon.yaml	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	Documentation/devicetree/bindings/net/bluetooth/mediatek,mt6897-bluetooth.yaml	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	Documentation/devicetree/bindings/net/wireless/mediatek,mt76.yaml	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	Documentation/devicetree/bindings/nvmem/mediatek,mt6897-devinfo.yaml	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	Documentation/devicetree/bindings/phy/mediatek,dsi-phy.yaml	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	Documentation/devicetree/bindings/phy/mediatek,ufs-phy.yaml	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	Documentation/devicetree/bindings/pinctrl/mediatek,mt6897-pinctrl.yaml	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	Documentation/devicetree/bindings/power/mediatek,mt8196-gpufreq.yaml	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	Documentation/devicetree/bindings/power/mediatek,power-controller.yaml	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	Documentation/devicetree/bindings/power/supply/mediatek,mt6375-charger.yaml	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	Documentation/devicetree/bindings/power/supply/mitsumi,mm8013.yaml	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	Documentation/devicetree/bindings/power/supply/nuvolta,nu2115.yaml	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	Documentation/devicetree/bindings/pwm/mediatek,pwm-disp.yaml	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	Documentation/devicetree/bindings/regulator/mediatek,mt6368-regulator.yaml	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	Documentation/devicetree/bindings/rtc/mediatek,mt6685-rtc.yaml	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	Documentation/devicetree/bindings/serial/mediatek,uart.yaml	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	Documentation/devicetree/bindings/serial/serial.yaml	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	Documentation/devicetree/bindings/soc/mediatek/mediatek,mt6897-consys-carveouts.yaml	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	Documentation/devicetree/bindings/soc/mediatek/mediatek,mt6897-consys.yaml	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	Documentation/devicetree/bindings/soc/mediatek/mediatek,mt6897-mcupm.yaml	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	Documentation/devicetree/bindings/soc/mediatek/mediatek,mt6897-vcp.yaml	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	Documentation/devicetree/bindings/soc/mediatek/mediatek,mt8183-dvfsrc.yaml	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	Documentation/devicetree/bindings/soc/mediatek/mediatek,mutex.yaml	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	Documentation/devicetree/bindings/sound/awinic,aw88395.yaml	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	Documentation/devicetree/bindings/sound/mediatek,mt6368-sound.yaml	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	Documentation/devicetree/bindings/sound/mediatek,mt6897-afe.yaml	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	Documentation/devicetree/bindings/sound/mediatek,mt6897-mt6368.yaml	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	Documentation/devicetree/bindings/spi/mediatek,spi-mt65xx.yaml	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	Documentation/devicetree/bindings/thermal/mediatek,lvts-thermal.yaml	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	Documentation/devicetree/bindings/timer/mediatek,timer.yaml	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	Documentation/devicetree/bindings/ufs/mediatek,ufs.yaml	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	Documentation/devicetree/bindings/usb/mediatek,mt6375-tcpc.yaml	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	Documentation/devicetree/bindings/usb/mediatek,mtu3.yaml	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	Documentation/devicetree/bindings/vendor-prefixes.yaml	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	MAINTAINERS	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	arch/arm64/boot/dts/mediatek/Makefile	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	arch/arm64/boot/dts/mediatek/mt6897-lenovo-tb373fu.dts	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	arch/arm64/boot/dts/mediatek/mt6897-lenovo-tb375fc.dts	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	arch/arm64/boot/dts/mediatek/mt6897-pinfunc.h	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	arch/arm64/boot/dts/mediatek/mt6897.dtsi	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/bluetooth/Kconfig	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/bluetooth/Makefile	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/bluetooth/btmtkbeif.c	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/clk/mediatek/Kconfig	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/clk/mediatek/Makefile	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/clk/mediatek/clk-gate.c	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/clk/mediatek/clk-gate.h	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/clk/mediatek/clk-mt6897-apmixedsys.c	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/clk/mediatek/clk-mt6897-imp_iic_wrap.c	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/clk/mediatek/clk-mt6897-mdpsys.c	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/clk/mediatek/clk-mt6897-mmsys.c	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/clk/mediatek/clk-mt6897-peri_ao.c	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/clk/mediatek/clk-mt6897-topckgen.c	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/clk/mediatek/clk-mt6897-ufs.c	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/clk/mediatek/clk-mt6897-vdec.c	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/clk/mediatek/clk-mt6897-venc.c	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/clk/mediatek/clk-mt6897-vlpckgen.c	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/clk/mediatek/clk-mtk.c	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/clk/mediatek/clk-mtk.h	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/clk/mediatek/clk-mux.c	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/clk/mediatek/clk-mux.h	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/clk/mediatek/clk-pll.c	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/clk/mediatek/clk-pll.h	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/gpu/drm/mediatek/Kconfig	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/gpu/drm/mediatek/Makefile	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/gpu/drm/mediatek/mtk_crtc.c	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/gpu/drm/mediatek/mtk_ddp_comp.c	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/gpu/drm/mediatek/mtk_ddp_comp.h	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/gpu/drm/mediatek/mtk_disp_drv.h	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/gpu/drm/mediatek/mtk_disp_dsc.c	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/gpu/drm/mediatek/mtk_disp_ovl.c	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/gpu/drm/mediatek/mtk_drm_drv.c	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/gpu/drm/mediatek/mtk_drm_drv.h	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/gpu/drm/mediatek/mtk_dsi.c	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/gpu/drm/panel/Kconfig	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/gpu/drm/panel/Makefile	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/gpu/drm/panel/panel-novatek-nt36532.c	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/gpu/drm/panthor/panthor_devfreq.c	GPL-2.0-only OR MIT
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/gpu/drm/panthor/panthor_devfreq.h	GPL-2.0-only OR MIT
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/gpu/drm/panthor/panthor_sched.c	GPL-2.0-only OR MIT
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/i2c/busses/i2c-mt65xx.c	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/iio/adc/mt6359-auxadc.c	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/input/keyboard/Kconfig	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/input/keyboard/Makefile	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/input/keyboard/mtk-pmic-keys.c	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/input/keyboard/oneplus-pogo-kbd.c	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/input/touchscreen/Kconfig	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/input/touchscreen/Makefile	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/input/touchscreen/novatek-nvt-spi.c	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/iommu/mtk_iommu.c	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/mailbox/mtk-gpueb-mailbox.c	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/media/platform/mediatek/Kconfig	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/media/platform/mediatek/Makefile	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/media/platform/mediatek/mt6897-vdec/Kconfig	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/media/platform/mediatek/mt6897-vdec/Makefile	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/media/platform/mediatek/mt6897-vdec/mt6897-vdec-fw.h	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/media/platform/mediatek/mt6897-vdec/mt6897-vdec.c	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/memory/mtk-smi.c	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/mfd/Kconfig	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/mfd/Makefile	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/mfd/mt6375.c	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/mfd/mtk-spmi-pmic.c	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/net/wireless/mediatek/mt76/mt7921/Kconfig	BSD-3-Clause-Clear
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/net/wireless/mediatek/mt76/mt7921/Makefile	BSD-3-Clause-Clear
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/net/wireless/mediatek/mt76/mt7921/init.c	BSD-3-Clause-Clear
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/net/wireless/mediatek/mt76/mt7921/mac.c	BSD-3-Clause-Clear
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/net/wireless/mediatek/mt76/mt7921/main.c	BSD-3-Clause-Clear
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/net/wireless/mediatek/mt76/mt7921/mcu.c	BSD-3-Clause-Clear
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/net/wireless/mediatek/mt76/mt7921/pci_mac.c	BSD-3-Clause-Clear
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/net/wireless/mediatek/mt76/mt7921/soc.c	BSD-3-Clause-Clear
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/net/wireless/mediatek/mt76/mt7921/soc.h	BSD-3-Clause-Clear
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/net/wireless/mediatek/mt76/mt7921/soc_dma.c	BSD-3-Clause-Clear
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/net/wireless/mediatek/mt76/mt7921/soc_main.c	BSD-3-Clause-Clear
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/net/wireless/mediatek/mt76/mt7921/soc_mcu.c	BSD-3-Clause-Clear
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/net/wireless/mediatek/mt76/mt792x.h	BSD-3-Clause-Clear
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/net/wireless/mediatek/mt76/mt792x_core.c	BSD-3-Clause-Clear
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/net/wireless/mediatek/mt76/mt792x_dma.c	BSD-3-Clause-Clear
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/net/wireless/mediatek/mt76/mt792x_mac.c	BSD-3-Clause-Clear
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/nvmem/Kconfig	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/nvmem/Makefile	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/nvmem/mtk-devinfo.c	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/of/of_reserved_mem.c	GPL-2.0-or-later
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/phy/mediatek/Makefile	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/phy/mediatek/phy-mtk-mipi-dsi-mt6897.c	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/phy/mediatek/phy-mtk-mipi-dsi.c	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/phy/mediatek/phy-mtk-mipi-dsi.h	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/phy/mediatek/phy-mtk-ufs.c	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/phy/mediatek/phy-mtk-xsphy.c	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/pinctrl/mediatek/Kconfig	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/pinctrl/mediatek/Makefile	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/pinctrl/mediatek/pinctrl-mt6897.c	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/pinctrl/mediatek/pinctrl-mtk-mt6897.h	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/pmdomain/mediatek/mt6897-pm-domains.h	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/pmdomain/mediatek/mtk-mfg-pmdomain.c	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/pmdomain/mediatek/mtk-pm-domains.c	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/pmdomain/mediatek/mtk-pm-domains.h	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/power/supply/Kconfig	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/power/supply/Makefile	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/power/supply/mm8013.c	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/power/supply/mt6375-charger.c	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/power/supply/nu2115_charger.c	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/regulator/Kconfig	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/regulator/Makefile	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/regulator/mt6363-regulator.c	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/regulator/mt6368-regulator.c	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/rtc/Kconfig	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/rtc/Makefile	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/rtc/rtc-mt6685.c	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/soc/mediatek/Kconfig	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/soc/mediatek/Makefile	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/soc/mediatek/mt6897-mmsys.h	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/soc/mediatek/mt6897-vcp.c	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/soc/mediatek/mtk-connsys.c	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/soc/mediatek/mtk-dvfsrc.c	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/soc/mediatek/mtk-mcupm.c	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/soc/mediatek/mtk-mmsys.c	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/soc/mediatek/mtk-mmsys.h	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/soc/mediatek/mtk-mutex.c	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/spmi/spmi-mtk-pmif.c	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/thermal/mediatek/lvts_thermal.c	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/tty/serial/8250/8250_mtk.c	GPL-2.0-or-later
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/tty/serial/8250/Kconfig	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/ufs/host/ufs-mediatek-sip.h	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/ufs/host/ufs-mediatek.c	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/ufs/host/ufs-mediatek.h	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/usb/mtu3/mtu3.h	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/usb/mtu3/mtu3_core.c	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/usb/mtu3/mtu3_plat.c	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/usb/typec/tcpm/Kconfig	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/usb/typec/tcpm/Makefile	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/usb/typec/tcpm/tcpci_mt6375.c	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	drivers/watchdog/mtk_wdt.c	GPL-2.0-or-later
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	include/dt-bindings/clock/mediatek,mt6897-clock.h	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	include/dt-bindings/memory/mediatek,mt6897-memory-port.h	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	include/dt-bindings/power/mediatek,mt6897-power.h	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	include/dt-bindings/reset/mediatek,mt6897-resets.h	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	include/dt-bindings/thermal/mediatek,lvts-thermal.h	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	include/linux/mfd/mt63x3_spmi/registers.h	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	include/linux/regulator/mt6363-regulator.h	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	include/linux/regulator/mt6368-regulator.h	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	include/linux/soc/mediatek/mt6897-vcp.h	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	include/linux/soc/mediatek/mtk-connsys.h	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	include/linux/soc/mediatek/mtk-mutex.h	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	net/bluetooth/hci_sync.c	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	sound/soc/codecs/Kconfig	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	sound/soc/codecs/Makefile	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	sound/soc/codecs/aw88395/aw88395.c	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	sound/soc/codecs/aw88395/aw88395_device.c	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	sound/soc/codecs/aw88395/aw88395_device.h	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	sound/soc/codecs/aw88395/aw88395_reg.h	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	sound/soc/codecs/mt6368.c	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	sound/soc/codecs/mt6368.h	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	sound/soc/mediatek/Kconfig	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	sound/soc/mediatek/Makefile	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	sound/soc/mediatek/mt6897/Makefile	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	sound/soc/mediatek/mt6897/mt6897-afe-clk.c	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	sound/soc/mediatek/mt6897/mt6897-afe-clk.h	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	sound/soc/mediatek/mt6897/mt6897-afe-common.h	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	sound/soc/mediatek/mt6897/mt6897-afe-pcm.c	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	sound/soc/mediatek/mt6897/mt6897-dai-adda.c	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	sound/soc/mediatek/mt6897/mt6897-dai-i2s.c	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	sound/soc/mediatek/mt6897/mt6897-interconnection.h	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	sound/soc/mediatek/mt6897/mt6897-mt6368.c	GPL-2.0-only
+kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch	sound/soc/mediatek/mt6897/mt6897-reg.h	GPL-2.0-only
+kernel/patches/7.3.5/0002-arm64-use-build-directory-TB375FC-DTB-for-the-LK-bri.patch	arch/arm64/kernel/Makefile	GPL-2.0-only
+kernel/patches/7.3.5/0002-arm64-use-build-directory-TB375FC-DTB-for-the-LK-bri.patch	arch/arm64/kernel/setup.c	GPL-2.0-only
+kernel/patches/7.3.5/0002-arm64-use-build-directory-TB375FC-DTB-for-the-LK-bri.patch	arch/arm64/kernel/tb375fc-dtb.S	GPL-2.0-only
+kernel/patches/7.3.5/0003-soc-mediatek-update-MT6897-routes-to-the-7.3-compone.patch	drivers/soc/mediatek/mt6897-mmsys.h	GPL-2.0-only
+kernel/patches/7.3.5/0004-wifi-mt76-use-Linux-7.3-DMA-scheduler-register-field.patch	drivers/net/wireless/mediatek/mt76/mt7921/soc.c	BSD-3-Clause-Clear
+kernel/patches/7.3.5/0005-arm64-expose-LK-scanout-as-a-TB375FC-bring-up-boot-c.patch	drivers/firmware/efi/earlycon.c	GPL-2.0-only
+kernel/patches/7.3.5/0006-wifi-mt76-enable-aggregate-MT7921-SoC-RX-interrupts-.patch	drivers/net/wireless/mediatek/mt76/mt7921/soc.c	BSD-3-Clause-Clear
+kernel/patches/7.3.5/0007-arm64-validate-TB375FC-radio-and-GPUEB-handoffs-agai.patch	arch/arm64/kernel/setup.c	GPL-2.0-only
+kernel/patches/7.3.5/0008-Recover-local-display-USB-C-radio-regulator-and-came.patch	arch/arm64/boot/dts/mediatek/mt6897-lenovo-tb375fc.dts	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.5/0008-Recover-local-display-USB-C-radio-regulator-and-came.patch	drivers/clk/mediatek/Kconfig	GPL-2.0-only
+kernel/patches/7.3.5/0008-Recover-local-display-USB-C-radio-regulator-and-came.patch	drivers/clk/mediatek/Makefile	GPL-2.0-only
+kernel/patches/7.3.5/0008-Recover-local-display-USB-C-radio-regulator-and-came.patch	drivers/clk/mediatek/clk-gate.c	GPL-2.0-only
+kernel/patches/7.3.5/0008-Recover-local-display-USB-C-radio-regulator-and-came.patch	drivers/clk/mediatek/clk-gate.h	GPL-2.0-only
+kernel/patches/7.3.5/0008-Recover-local-display-USB-C-radio-regulator-and-came.patch	drivers/clk/mediatek/clk-mt6897-cam.c	GPL-2.0-only
+kernel/patches/7.3.5/0008-Recover-local-display-USB-C-radio-regulator-and-came.patch	drivers/gpu/drm/mediatek/mtk_crtc.c	GPL-2.0-only
+kernel/patches/7.3.5/0008-Recover-local-display-USB-C-radio-regulator-and-came.patch	drivers/gpu/drm/mediatek/mtk_crtc.h	GPL-2.0-only
+kernel/patches/7.3.5/0008-Recover-local-display-USB-C-radio-regulator-and-came.patch	drivers/gpu/drm/mediatek/mtk_disp_drv.h	GPL-2.0-only
+kernel/patches/7.3.5/0008-Recover-local-display-USB-C-radio-regulator-and-came.patch	drivers/gpu/drm/mediatek/mtk_dp.c	GPL-2.0-only
+kernel/patches/7.3.5/0008-Recover-local-display-USB-C-radio-regulator-and-came.patch	drivers/gpu/drm/mediatek/mtk_drm_drv.c	GPL-2.0-only
+kernel/patches/7.3.5/0008-Recover-local-display-USB-C-radio-regulator-and-came.patch	drivers/gpu/drm/mediatek/mtk_dsi.c	GPL-2.0-only
+kernel/patches/7.3.5/0008-Recover-local-display-USB-C-radio-regulator-and-came.patch	drivers/media/i2c/ov13b10.c	GPL-2.0-only
+kernel/patches/7.3.5/0008-Recover-local-display-USB-C-radio-regulator-and-came.patch	drivers/memory/mtk-smi.c	GPL-2.0-only
+kernel/patches/7.3.5/0008-Recover-local-display-USB-C-radio-regulator-and-came.patch	drivers/net/wireless/mediatek/mt76/mt7921/soc.c	BSD-3-Clause-Clear
+kernel/patches/7.3.5/0008-Recover-local-display-USB-C-radio-regulator-and-came.patch	drivers/phy/mediatek/phy-mtk-dp.c	GPL-2.0-only
+kernel/patches/7.3.5/0008-Recover-local-display-USB-C-radio-regulator-and-came.patch	drivers/phy/mediatek/phy-mtk-xsphy.c	GPL-2.0-only
+kernel/patches/7.3.5/0008-Recover-local-display-USB-C-radio-regulator-and-came.patch	drivers/regulator/mt6368-regulator.c	GPL-2.0-only
+kernel/patches/7.3.5/0008-Recover-local-display-USB-C-radio-regulator-and-came.patch	drivers/usb/typec/mux/Kconfig	GPL-2.0-only
+kernel/patches/7.3.5/0008-Recover-local-display-USB-C-radio-regulator-and-came.patch	drivers/usb/typec/mux/Makefile	GPL-2.0-only
+kernel/patches/7.3.5/0008-Recover-local-display-USB-C-radio-regulator-and-came.patch	drivers/usb/typec/mux/mt6897-usb-dp.c	GPL-2.0-only
+kernel/patches/7.3.5/0008-Recover-local-display-USB-C-radio-regulator-and-came.patch	include/dt-bindings/clock/mediatek,mt6897-clock.h	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.5/0008-Recover-local-display-USB-C-radio-regulator-and-came.patch	include/linux/regulator/mt6368-regulator.h	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	Documentation/devicetree/bindings/arm/mediatek/mediatek,mmsys.yaml	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	Documentation/devicetree/bindings/clock/mediatek,mt6897-clock.yaml	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	Documentation/devicetree/bindings/clock/mediatek,mt6897-sys-clock.yaml	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	Documentation/devicetree/bindings/display/mediatek/mediatek,dsc.yaml	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	Documentation/devicetree/bindings/display/mediatek/mediatek,dsi.yaml	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	Documentation/devicetree/bindings/display/mediatek/mediatek,ovl-2l.yaml	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	Documentation/devicetree/bindings/display/panel/novatek,nt36532.yaml	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	Documentation/devicetree/bindings/gpu/arm,mali-valhall-csf.yaml	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	Documentation/devicetree/bindings/i2c/i2c-mt65xx.yaml	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	Documentation/devicetree/bindings/iio/adc/mediatek,mt6359-auxadc.yaml	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	Documentation/devicetree/bindings/input/mediatek,mt6779-keypad.yaml	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	Documentation/devicetree/bindings/input/mediatek,pmic-keys.yaml	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	Documentation/devicetree/bindings/input/oneplus,pogo-keyboard.yaml	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	Documentation/devicetree/bindings/input/touchscreen/novatek,nt36532-ts.yaml	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	Documentation/devicetree/bindings/iommu/mediatek,iommu.yaml	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	Documentation/devicetree/bindings/mailbox/mediatek,mt8196-gpueb-mbox.yaml	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	Documentation/devicetree/bindings/media/mediatek,mt6897-vcodec-dec.yaml	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	Documentation/devicetree/bindings/memory-controllers/mediatek,smi-common.yaml	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	Documentation/devicetree/bindings/memory-controllers/mediatek,smi-larb.yaml	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	Documentation/devicetree/bindings/mfd/mediatek,mt6363.yaml	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	Documentation/devicetree/bindings/mfd/mediatek,mt6375.yaml	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	Documentation/devicetree/bindings/mfd/mediatek,mt6685.yaml	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	Documentation/devicetree/bindings/mfd/mediatek,mt8195-scpsys.yaml	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	Documentation/devicetree/bindings/mfd/syscon.yaml	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	Documentation/devicetree/bindings/net/bluetooth/mediatek,mt6897-bluetooth.yaml	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	Documentation/devicetree/bindings/net/wireless/mediatek,mt76.yaml	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	Documentation/devicetree/bindings/nvmem/mediatek,mt6897-devinfo.yaml	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	Documentation/devicetree/bindings/phy/mediatek,dsi-phy.yaml	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	Documentation/devicetree/bindings/phy/mediatek,ufs-phy.yaml	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	Documentation/devicetree/bindings/pinctrl/mediatek,mt6897-pinctrl.yaml	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	Documentation/devicetree/bindings/power/mediatek,mt8196-gpufreq.yaml	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	Documentation/devicetree/bindings/power/mediatek,power-controller.yaml	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	Documentation/devicetree/bindings/power/supply/mediatek,mt6375-charger.yaml	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	Documentation/devicetree/bindings/power/supply/mitsumi,mm8013.yaml	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	Documentation/devicetree/bindings/power/supply/nuvolta,nu2115.yaml	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	Documentation/devicetree/bindings/pwm/mediatek,pwm-disp.yaml	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	Documentation/devicetree/bindings/regulator/mediatek,mt6368-regulator.yaml	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	Documentation/devicetree/bindings/rtc/mediatek,mt6685-rtc.yaml	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	Documentation/devicetree/bindings/serial/mediatek,uart.yaml	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	Documentation/devicetree/bindings/serial/serial.yaml	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	Documentation/devicetree/bindings/soc/mediatek/mediatek,mt6897-consys-carveouts.yaml	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	Documentation/devicetree/bindings/soc/mediatek/mediatek,mt6897-consys.yaml	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	Documentation/devicetree/bindings/soc/mediatek/mediatek,mt6897-mcupm.yaml	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	Documentation/devicetree/bindings/soc/mediatek/mediatek,mt6897-vcp.yaml	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	Documentation/devicetree/bindings/soc/mediatek/mediatek,mt8183-dvfsrc.yaml	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	Documentation/devicetree/bindings/soc/mediatek/mediatek,mutex.yaml	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	Documentation/devicetree/bindings/sound/awinic,aw88395.yaml	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	Documentation/devicetree/bindings/sound/mediatek,mt6368-sound.yaml	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	Documentation/devicetree/bindings/sound/mediatek,mt6897-afe.yaml	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	Documentation/devicetree/bindings/sound/mediatek,mt6897-mt6368.yaml	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	Documentation/devicetree/bindings/spi/mediatek,spi-mt65xx.yaml	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	Documentation/devicetree/bindings/thermal/mediatek,lvts-thermal.yaml	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	Documentation/devicetree/bindings/timer/mediatek,timer.yaml	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	Documentation/devicetree/bindings/ufs/mediatek,ufs.yaml	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	Documentation/devicetree/bindings/usb/mediatek,mt6375-tcpc.yaml	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	Documentation/devicetree/bindings/usb/mediatek,mtu3.yaml	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	Documentation/devicetree/bindings/vendor-prefixes.yaml	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	MAINTAINERS	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	arch/arm64/boot/dts/mediatek/Makefile	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	arch/arm64/boot/dts/mediatek/mt6897-lenovo-tb373fu.dts	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	arch/arm64/boot/dts/mediatek/mt6897-lenovo-tb375fc.dts	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	arch/arm64/boot/dts/mediatek/mt6897-pinfunc.h	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	arch/arm64/boot/dts/mediatek/mt6897.dtsi	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	arch/arm64/kernel/Makefile	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	arch/arm64/kernel/setup.c	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	arch/arm64/kernel/tb375fc-dtb.S	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/bluetooth/Kconfig	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/bluetooth/Makefile	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/bluetooth/btmtkbeif.c	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/clk/mediatek/Kconfig	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/clk/mediatek/Makefile	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/clk/mediatek/clk-gate.c	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/clk/mediatek/clk-gate.h	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/clk/mediatek/clk-mt6897-apmixedsys.c	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/clk/mediatek/clk-mt6897-imp_iic_wrap.c	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/clk/mediatek/clk-mt6897-mdpsys.c	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/clk/mediatek/clk-mt6897-mmsys.c	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/clk/mediatek/clk-mt6897-peri_ao.c	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/clk/mediatek/clk-mt6897-topckgen.c	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/clk/mediatek/clk-mt6897-ufs.c	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/clk/mediatek/clk-mt6897-vdec.c	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/clk/mediatek/clk-mt6897-venc.c	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/clk/mediatek/clk-mt6897-vlpckgen.c	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/clk/mediatek/clk-mtk.c	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/clk/mediatek/clk-mtk.h	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/clk/mediatek/clk-mux.c	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/clk/mediatek/clk-mux.h	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/clk/mediatek/clk-pll.c	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/clk/mediatek/clk-pll.h	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/firmware/efi/earlycon.c	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/gpu/drm/mediatek/Kconfig	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/gpu/drm/mediatek/Makefile	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/gpu/drm/mediatek/mtk_crtc.c	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/gpu/drm/mediatek/mtk_ddp_comp.c	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/gpu/drm/mediatek/mtk_ddp_comp.h	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/gpu/drm/mediatek/mtk_disp_drv.h	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/gpu/drm/mediatek/mtk_disp_dsc.c	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/gpu/drm/mediatek/mtk_disp_ovl.c	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/gpu/drm/mediatek/mtk_drm_drv.c	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/gpu/drm/mediatek/mtk_drm_drv.h	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/gpu/drm/mediatek/mtk_dsi.c	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/gpu/drm/panel/Kconfig	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/gpu/drm/panel/Makefile	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/gpu/drm/panel/panel-novatek-nt36532.c	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/gpu/drm/panthor/panthor_devfreq.c	GPL-2.0-only OR MIT
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/gpu/drm/panthor/panthor_devfreq.h	GPL-2.0-only OR MIT
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/gpu/drm/panthor/panthor_sched.c	GPL-2.0-only OR MIT
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/i2c/busses/i2c-mt65xx.c	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/iio/adc/mt6359-auxadc.c	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/input/keyboard/Kconfig	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/input/keyboard/Makefile	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/input/keyboard/mtk-pmic-keys.c	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/input/keyboard/oneplus-pogo-kbd.c	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/input/touchscreen/Kconfig	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/input/touchscreen/Makefile	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/input/touchscreen/novatek-nvt-spi.c	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/iommu/mtk_iommu.c	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/mailbox/mtk-gpueb-mailbox.c	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/media/platform/mediatek/Kconfig	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/media/platform/mediatek/Makefile	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/media/platform/mediatek/mt6897-vdec/Kconfig	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/media/platform/mediatek/mt6897-vdec/Makefile	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/media/platform/mediatek/mt6897-vdec/mt6897-vdec-fw.h	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/media/platform/mediatek/mt6897-vdec/mt6897-vdec.c	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/memory/mtk-smi.c	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/mfd/Kconfig	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/mfd/Makefile	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/mfd/mt6375.c	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/mfd/mtk-spmi-pmic.c	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/net/wireless/mediatek/mt76/mt7921/Kconfig	BSD-3-Clause-Clear
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/net/wireless/mediatek/mt76/mt7921/Makefile	BSD-3-Clause-Clear
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/net/wireless/mediatek/mt76/mt7921/init.c	BSD-3-Clause-Clear
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/net/wireless/mediatek/mt76/mt7921/mac.c	BSD-3-Clause-Clear
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/net/wireless/mediatek/mt76/mt7921/main.c	BSD-3-Clause-Clear
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/net/wireless/mediatek/mt76/mt7921/mcu.c	BSD-3-Clause-Clear
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/net/wireless/mediatek/mt76/mt7921/pci_mac.c	BSD-3-Clause-Clear
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/net/wireless/mediatek/mt76/mt7921/soc.c	BSD-3-Clause-Clear
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/net/wireless/mediatek/mt76/mt7921/soc.h	BSD-3-Clause-Clear
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/net/wireless/mediatek/mt76/mt7921/soc_dma.c	BSD-3-Clause-Clear
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/net/wireless/mediatek/mt76/mt7921/soc_main.c	BSD-3-Clause-Clear
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/net/wireless/mediatek/mt76/mt7921/soc_mcu.c	BSD-3-Clause-Clear
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/net/wireless/mediatek/mt76/mt792x.h	BSD-3-Clause-Clear
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/net/wireless/mediatek/mt76/mt792x_core.c	BSD-3-Clause-Clear
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/net/wireless/mediatek/mt76/mt792x_dma.c	BSD-3-Clause-Clear
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/net/wireless/mediatek/mt76/mt792x_mac.c	BSD-3-Clause-Clear
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/nvmem/Kconfig	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/nvmem/Makefile	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/nvmem/mtk-devinfo.c	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/of/of_reserved_mem.c	GPL-2.0-or-later
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/phy/mediatek/Makefile	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/phy/mediatek/phy-mtk-mipi-dsi-mt6897.c	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/phy/mediatek/phy-mtk-mipi-dsi.c	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/phy/mediatek/phy-mtk-mipi-dsi.h	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/phy/mediatek/phy-mtk-ufs.c	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/phy/mediatek/phy-mtk-xsphy.c	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/pinctrl/mediatek/Kconfig	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/pinctrl/mediatek/Makefile	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/pinctrl/mediatek/pinctrl-mt6897.c	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/pinctrl/mediatek/pinctrl-mtk-mt6897.h	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/pmdomain/mediatek/mt6897-pm-domains.h	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/pmdomain/mediatek/mtk-mfg-pmdomain.c	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/pmdomain/mediatek/mtk-pm-domains.c	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/pmdomain/mediatek/mtk-pm-domains.h	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/power/supply/Kconfig	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/power/supply/Makefile	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/power/supply/mm8013.c	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/power/supply/mt6375-charger.c	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/power/supply/nu2115_charger.c	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/regulator/Kconfig	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/regulator/Makefile	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/regulator/mt6363-regulator.c	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/regulator/mt6368-regulator.c	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/rtc/Kconfig	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/rtc/Makefile	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/rtc/rtc-mt6685.c	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/soc/mediatek/Kconfig	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/soc/mediatek/Makefile	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/soc/mediatek/mt6897-mmsys.h	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/soc/mediatek/mt6897-vcp.c	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/soc/mediatek/mtk-connsys.c	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/soc/mediatek/mtk-dvfsrc.c	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/soc/mediatek/mtk-mcupm.c	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/soc/mediatek/mtk-mmsys.c	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/soc/mediatek/mtk-mmsys.h	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/soc/mediatek/mtk-mutex.c	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/spmi/spmi-mtk-pmif.c	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/thermal/mediatek/lvts_thermal.c	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/tty/serial/8250/8250_mtk.c	GPL-2.0-or-later
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/tty/serial/8250/Kconfig	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/ufs/host/ufs-mediatek-sip.h	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/ufs/host/ufs-mediatek.c	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/ufs/host/ufs-mediatek.h	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/usb/mtu3/mtu3.h	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/usb/mtu3/mtu3_core.c	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/usb/mtu3/mtu3_plat.c	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/usb/typec/tcpm/Kconfig	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/usb/typec/tcpm/Makefile	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/usb/typec/tcpm/tcpci_mt6375.c	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	drivers/watchdog/mtk_wdt.c	GPL-2.0-or-later
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	include/dt-bindings/clock/mediatek,mt6897-clock.h	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	include/dt-bindings/memory/mediatek,mt6897-memory-port.h	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	include/dt-bindings/power/mediatek,mt6897-power.h	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	include/dt-bindings/reset/mediatek,mt6897-resets.h	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	include/dt-bindings/thermal/mediatek,lvts-thermal.h	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	include/linux/mfd/mt63x3_spmi/registers.h	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	include/linux/regulator/mt6363-regulator.h	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	include/linux/regulator/mt6368-regulator.h	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	include/linux/soc/mediatek/mt6897-vcp.h	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	include/linux/soc/mediatek/mtk-connsys.h	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	include/linux/soc/mediatek/mtk-mutex.h	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	net/bluetooth/hci_sync.c	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	sound/soc/codecs/Kconfig	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	sound/soc/codecs/Makefile	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	sound/soc/codecs/aw88395/aw88395.c	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	sound/soc/codecs/aw88395/aw88395_device.c	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	sound/soc/codecs/aw88395/aw88395_device.h	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	sound/soc/codecs/aw88395/aw88395_reg.h	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	sound/soc/codecs/mt6368.c	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	sound/soc/codecs/mt6368.h	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	sound/soc/mediatek/Kconfig	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	sound/soc/mediatek/Makefile	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	sound/soc/mediatek/mt6897/Makefile	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	sound/soc/mediatek/mt6897/mt6897-afe-clk.c	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	sound/soc/mediatek/mt6897/mt6897-afe-clk.h	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	sound/soc/mediatek/mt6897/mt6897-afe-common.h	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	sound/soc/mediatek/mt6897/mt6897-afe-pcm.c	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	sound/soc/mediatek/mt6897/mt6897-dai-adda.c	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	sound/soc/mediatek/mt6897/mt6897-dai-i2s.c	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	sound/soc/mediatek/mt6897/mt6897-interconnection.h	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	sound/soc/mediatek/mt6897/mt6897-mt6368.c	GPL-2.0-only
+kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch	sound/soc/mediatek/mt6897/mt6897-reg.h	GPL-2.0-only
+kernel/patches/7.3.6/0002-Recover-local-display-USB-C-radio-regulator-and-came.patch	arch/arm64/boot/dts/mediatek/mt6897-lenovo-tb375fc.dts	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.6/0002-Recover-local-display-USB-C-radio-regulator-and-came.patch	drivers/clk/mediatek/Kconfig	GPL-2.0-only
+kernel/patches/7.3.6/0002-Recover-local-display-USB-C-radio-regulator-and-came.patch	drivers/clk/mediatek/Makefile	GPL-2.0-only
+kernel/patches/7.3.6/0002-Recover-local-display-USB-C-radio-regulator-and-came.patch	drivers/clk/mediatek/clk-gate.c	GPL-2.0-only
+kernel/patches/7.3.6/0002-Recover-local-display-USB-C-radio-regulator-and-came.patch	drivers/clk/mediatek/clk-gate.h	GPL-2.0-only
+kernel/patches/7.3.6/0002-Recover-local-display-USB-C-radio-regulator-and-came.patch	drivers/clk/mediatek/clk-mt6897-cam.c	GPL-2.0-only
+kernel/patches/7.3.6/0002-Recover-local-display-USB-C-radio-regulator-and-came.patch	drivers/gpu/drm/mediatek/mtk_crtc.c	GPL-2.0-only
+kernel/patches/7.3.6/0002-Recover-local-display-USB-C-radio-regulator-and-came.patch	drivers/gpu/drm/mediatek/mtk_crtc.h	GPL-2.0-only
+kernel/patches/7.3.6/0002-Recover-local-display-USB-C-radio-regulator-and-came.patch	drivers/gpu/drm/mediatek/mtk_disp_drv.h	GPL-2.0-only
+kernel/patches/7.3.6/0002-Recover-local-display-USB-C-radio-regulator-and-came.patch	drivers/gpu/drm/mediatek/mtk_dp.c	GPL-2.0-only
+kernel/patches/7.3.6/0002-Recover-local-display-USB-C-radio-regulator-and-came.patch	drivers/gpu/drm/mediatek/mtk_dpi.c	GPL-2.0-only
+kernel/patches/7.3.6/0002-Recover-local-display-USB-C-radio-regulator-and-came.patch	drivers/gpu/drm/mediatek/mtk_drm_drv.c	GPL-2.0-only
+kernel/patches/7.3.6/0002-Recover-local-display-USB-C-radio-regulator-and-came.patch	drivers/gpu/drm/mediatek/mtk_drm_drv.h	GPL-2.0-only
+kernel/patches/7.3.6/0002-Recover-local-display-USB-C-radio-regulator-and-came.patch	drivers/gpu/drm/mediatek/mtk_dsi.c	GPL-2.0-only
+kernel/patches/7.3.6/0002-Recover-local-display-USB-C-radio-regulator-and-came.patch	drivers/media/i2c/ov13b10.c	GPL-2.0-only
+kernel/patches/7.3.6/0002-Recover-local-display-USB-C-radio-regulator-and-came.patch	drivers/memory/mtk-smi.c	GPL-2.0-only
+kernel/patches/7.3.6/0002-Recover-local-display-USB-C-radio-regulator-and-came.patch	drivers/net/wireless/mediatek/mt76/mt7921/soc.c	BSD-3-Clause-Clear
+kernel/patches/7.3.6/0002-Recover-local-display-USB-C-radio-regulator-and-came.patch	drivers/phy/mediatek/phy-mtk-dp.c	GPL-2.0-only
+kernel/patches/7.3.6/0002-Recover-local-display-USB-C-radio-regulator-and-came.patch	drivers/phy/mediatek/phy-mtk-xsphy.c	GPL-2.0-only
+kernel/patches/7.3.6/0002-Recover-local-display-USB-C-radio-regulator-and-came.patch	drivers/regulator/mt6368-regulator.c	GPL-2.0-only
+kernel/patches/7.3.6/0002-Recover-local-display-USB-C-radio-regulator-and-came.patch	drivers/soc/mediatek/mt6897-mmsys.h	GPL-2.0-only
+kernel/patches/7.3.6/0002-Recover-local-display-USB-C-radio-regulator-and-came.patch	drivers/soc/mediatek/mtk-mutex.c	GPL-2.0-only
+kernel/patches/7.3.6/0002-Recover-local-display-USB-C-radio-regulator-and-came.patch	drivers/usb/typec/mux/Kconfig	GPL-2.0-only
+kernel/patches/7.3.6/0002-Recover-local-display-USB-C-radio-regulator-and-came.patch	drivers/usb/typec/mux/Makefile	GPL-2.0-only
+kernel/patches/7.3.6/0002-Recover-local-display-USB-C-radio-regulator-and-came.patch	drivers/usb/typec/mux/mt6897-usb-dp.c	GPL-2.0-only
+kernel/patches/7.3.6/0002-Recover-local-display-USB-C-radio-regulator-and-came.patch	drivers/usb/typec/tcpm/tcpm.c	GPL-2.0-or-later
+kernel/patches/7.3.6/0002-Recover-local-display-USB-C-radio-regulator-and-came.patch	include/dt-bindings/clock/mediatek,mt6897-clock.h	GPL-2.0-only OR BSD-2-Clause
+kernel/patches/7.3.6/0002-Recover-local-display-USB-C-radio-regulator-and-came.patch	include/linux/regulator/mt6368-regulator.h	GPL-2.0-only
+kernel/patches/7.3.6/0003-Adjust-MT7921-TCPM-recovery-and-seamless-60-Hz-switc.patch	drivers/gpu/drm/mediatek/mtk_crtc.c	GPL-2.0-only
+kernel/patches/7.3.6/0003-Adjust-MT7921-TCPM-recovery-and-seamless-60-Hz-switc.patch	drivers/net/wireless/mediatek/mt76/mt7921/soc.c	BSD-3-Clause-Clear
+kernel/patches/7.3.6/0003-Adjust-MT7921-TCPM-recovery-and-seamless-60-Hz-switc.patch	drivers/net/wireless/mediatek/mt76/mt7921/soc.h	BSD-3-Clause-Clear
+kernel/patches/7.3.6/0003-Adjust-MT7921-TCPM-recovery-and-seamless-60-Hz-switc.patch	drivers/usb/typec/tcpm/tcpm.c	GPL-2.0-or-later
+kernel/tb375fc-efi-kernel.patch	arch/arm64/kernel/setup.c	GPL-2.0-only
+kernel/tb375fc-efi-kernel.patch	drivers/firmware/efi/efi-init.c	GPL-2.0-only

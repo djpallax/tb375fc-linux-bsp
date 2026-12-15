@@ -1,0 +1,115 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: TB375FC contributors <tb375fc@users.noreply.github.com>
+Date: Tue, 15 Dec 2026 00:13:27 -0300
+Subject: [PATCH] Adjust MT7921, TCPM recovery and seamless 60 Hz switching
+
+
+diff --git a/drivers/gpu/drm/mediatek/mtk_crtc.c b/drivers/gpu/drm/mediatek/mtk_crtc.c
+index 835688bc5..bbaf4320b 100644
+--- a/drivers/gpu/drm/mediatek/mtk_crtc.c
++++ b/drivers/gpu/drm/mediatek/mtk_crtc.c
+@@ -587,7 +587,8 @@ static bool mtk_crtc_vfp_modes_match(const struct drm_display_mode *old,
+ 	int from = drm_mode_vrefresh(old);
+ 	int to = drm_mode_vrefresh(new);
+ 
+-	if (!((from == 30 && to == 120) || (from == 120 && to == 30)))
++	if ((from != 30 && from != 60 && from != 120) ||
++	    (to != 30 && to != 60 && to != 120))
+ 		return false;
+ 
+ 	drm_mode_copy(&compare, old);
+diff --git a/drivers/net/wireless/mediatek/mt76/mt7921/soc.c b/drivers/net/wireless/mediatek/mt76/mt7921/soc.c
+index 7bf7fde93..87d13a12e 100644
+--- a/drivers/net/wireless/mediatek/mt76/mt7921/soc.c
++++ b/drivers/net/wireless/mediatek/mt76/mt7921/soc.c
+@@ -142,6 +142,7 @@
+ 
+ /* Frames waiting and none back for this long, and how far apart to restart */
+ #define MT_SOC_TX_STALL_TIME		(10 * HZ)
++#define MT_SOC_TX_STALL_POLL		(8 * HZ)
+ #define MT_SOC_TX_STALL_GAP		(60 * HZ)
+ 
+ static const struct mt76_connac_reg_map mt7921_soc_map[] = {
+@@ -1265,6 +1266,7 @@ static void mt7921_soc_tx_watch(struct mt792x_dev *dev)
+ {
+ 	struct mt76_queue *be = dev->mphy.q_tx[MT_TXQ_BE];
+ 	struct mt76_queue *psd = dev->mphy.q_tx[MT_TXQ_PSD];
++	struct mt76_queue *tx_free = &dev->mt76.q_rx[MT_RXQ_MCU_WA];
+ 	struct mt7921_soc *soc = mt7921_soc_of(dev);
+ 	u16 tokens = READ_ONCE(dev->mt76.token_count);
+ 	unsigned long now = jiffies;
+@@ -1279,6 +1281,22 @@ static void mt7921_soc_tx_watch(struct mt792x_dev *dev)
+ 	since = READ_ONCE(dev->last_tx_free);
+ 	if (time_before(since, soc->tx_watch_start))
+ 		since = soc->tx_watch_start;
++	if (time_before(now, since + MT_SOC_TX_STALL_POLL))
++		return;
++
++	/* Drain completions even if the wake interrupt was lost. */
++	if (soc->tx_stall_poll_since != since) {
++		soc->tx_stall_poll_since = since;
++		dev_warn(dev->mt76.dev,
++			 "TX completion poll: tokens=%u be=%u/%u psd=%u/%u txfree=%u/%u\n",
++			 tokens, Q_READ(be, cpu_idx), Q_READ(be, dma_idx),
++			 Q_READ(psd, cpu_idx), Q_READ(psd, dma_idx),
++			 READ_ONCE(tx_free->tail), Q_READ(tx_free, dma_idx));
++		napi_schedule(&dev->mt76.napi[MT_RXQ_MCU_WA]);
++		napi_schedule(&dev->mt76.tx_napi);
++		return;
++	}
++
+ 	if (time_before(now, since + MT_SOC_TX_STALL_TIME))
+ 		return;
+ 
+diff --git a/drivers/net/wireless/mediatek/mt76/mt7921/soc.h b/drivers/net/wireless/mediatek/mt76/mt7921/soc.h
+index d33bde4cc..c416826a6 100644
+--- a/drivers/net/wireless/mediatek/mt76/mt7921/soc.h
++++ b/drivers/net/wireless/mediatek/mt76/mt7921/soc.h
+@@ -43,6 +43,7 @@ struct mt7921_soc {
+ 	struct work_struct ba_work;
+ 	/* When no frames were waiting, and the last restart for a stall */
+ 	unsigned long tx_watch_start;
++	unsigned long tx_stall_poll_since;
+ 	unsigned long tx_stall_restart;
+ 	/* Restarts of the WF part in a row, and when the last one was */
+ 	unsigned long last_restart;
+diff --git a/drivers/usb/typec/tcpm/tcpm.c b/drivers/usb/typec/tcpm/tcpm.c
+index 04cf07160..43a9b9d30 100644
+--- a/drivers/usb/typec/tcpm/tcpm.c
++++ b/drivers/usb/typec/tcpm/tcpm.c
+@@ -16,6 +16,7 @@
+ #include <linux/minmax.h>
+ #include <linux/module.h>
+ #include <linux/mutex.h>
++#include <linux/of.h>
+ #include <linux/power_supply.h>
+ #include <linux/proc_fs.h>
+ #include <linux/property.h>
+@@ -4198,11 +4199,25 @@ static void tcpm_pd_rx_handler(struct kthread_work *work)
+ 		}
+ 
+ 		/*
+-		 * If both ends believe to be DFP/host, we have a data role
+-		 * mismatch.
++		 * Both partners must advertise different data roles.
+ 		 */
+ 		if (!!(le16_to_cpu(msg->header) & PD_HEADER_DATA_ROLE) ==
+ 		    (port->data_role == TYPEC_HOST) && rx_sop_type == TCPC_TX_SOP) {
++			/*
++			 * An externally powered hub can retain the old data role
++			 * across a TB375FC reboot. Reset its PD contract once
++			 * before falling back to Type-C error recovery.
++			 */
++			if (port->state == SNK_TRANSITION_SINK &&
++			    port->data_role == TYPEC_DEVICE &&
++			    !port->explicit_contract && !port->hard_reset_count &&
++			    !cnt && type == PD_CTRL_PS_RDY &&
++			    of_machine_is_compatible("lenovo,tb375fc")) {
++				tcpm_log(port, "Data role mismatch while attaching, resetting hub PD contract");
++				tcpm_set_state(port, HARD_RESET_SEND, 0);
++				goto done;
++			}
++
+ 			tcpm_log(port,
+ 				 "Data role mismatch, initiating error recovery");
+ 			tcpm_set_state(port, ERROR_RECOVERY, 0);

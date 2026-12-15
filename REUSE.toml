@@ -1,0 +1,96 @@
+version = 1
+
+[[annotations]]
+path = ["**"]
+precedence = "closest"
+SPDX-FileCopyrightText = "2026 TB375FC contributors"
+SPDX-License-Identifier = "GPL-2.0-only"
+
+[[annotations]]
+path = ["*.md", "**/*.md"]
+precedence = "override"
+SPDX-FileCopyrightText = "2026 TB375FC contributors"
+SPDX-License-Identifier = "CC-BY-SA-4.0"
+
+[[annotations]]
+path = ["configs/board.config", "bringup/native-display.dtsi", "rootfs/usr/local/libexec/tb375fc-slot-keep", "configs/ufs-stage.dtsi", "bringup/video-power-domains.dtsi"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = ["2026 buntOS contributors", "2026 TB375FC contributors"]
+
+[[annotations]]
+path = ["bringup/plasma-userspace/tb375fc-firefox-render.c"]
+precedence = "override"
+SPDX-FileCopyrightText = "2026 TB375FC contributors"
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = ["kernel/patches/7.3.5/0001-arm64-adapt-buntOS-TB375FC-board-support-to-Linux-7..patch"]
+precedence = "override"
+SPDX-FileCopyrightText = ["2026 TB375FC contributors", "2026 buntOS contributors", "Linux contributors listed in the source files and provenance/buntos.tsv"]
+SPDX-License-Identifier = "(GPL-2.0-only OR BSD-2-Clause) AND (GPL-2.0-only OR MIT) AND BSD-3-Clause-Clear AND GPL-2.0-only AND GPL-2.0-or-later"
+
+[[annotations]]
+path = ["kernel/patches/7.3.5/0002-arm64-use-build-directory-TB375FC-DTB-for-the-LK-bri.patch"]
+precedence = "override"
+SPDX-FileCopyrightText = ["2026 TB375FC contributors", "2026 buntOS contributors", "Linux contributors listed in the source files and provenance/buntos.tsv"]
+SPDX-License-Identifier = "GPL-2.0-only"
+
+[[annotations]]
+path = ["kernel/patches/7.3.5/0003-soc-mediatek-update-MT6897-routes-to-the-7.3-compone.patch"]
+precedence = "override"
+SPDX-FileCopyrightText = ["2026 TB375FC contributors", "2026 buntOS contributors", "Linux contributors listed in the source files and provenance/buntos.tsv"]
+SPDX-License-Identifier = "GPL-2.0-only"
+
+[[annotations]]
+path = ["kernel/patches/7.3.5/0004-wifi-mt76-use-Linux-7.3-DMA-scheduler-register-field.patch"]
+precedence = "override"
+SPDX-FileCopyrightText = ["2026 TB375FC contributors", "2026 buntOS contributors", "Linux contributors listed in the source files and provenance/buntos.tsv"]
+SPDX-License-Identifier = "BSD-3-Clause-Clear"
+
+[[annotations]]
+path = ["kernel/patches/7.3.5/0005-arm64-expose-LK-scanout-as-a-TB375FC-bring-up-boot-c.patch"]
+precedence = "override"
+SPDX-FileCopyrightText = ["2026 TB375FC contributors", "2026 buntOS contributors", "Linux contributors listed in the source files and provenance/buntos.tsv"]
+SPDX-License-Identifier = "GPL-2.0-only"
+
+[[annotations]]
+path = ["kernel/patches/7.3.5/0006-wifi-mt76-enable-aggregate-MT7921-SoC-RX-interrupts-.patch"]
+precedence = "override"
+SPDX-FileCopyrightText = ["2026 TB375FC contributors", "2026 buntOS contributors", "Linux contributors listed in the source files and provenance/buntos.tsv"]
+SPDX-License-Identifier = "BSD-3-Clause-Clear"
+
+[[annotations]]
+path = ["kernel/patches/7.3.5/0007-arm64-validate-TB375FC-radio-and-GPUEB-handoffs-agai.patch"]
+precedence = "override"
+SPDX-FileCopyrightText = ["2026 TB375FC contributors", "2026 buntOS contributors", "Linux contributors listed in the source files and provenance/buntos.tsv"]
+SPDX-License-Identifier = "GPL-2.0-only"
+
+[[annotations]]
+path = ["kernel/patches/7.3.5/0008-Recover-local-display-USB-C-radio-regulator-and-came.patch"]
+precedence = "override"
+SPDX-FileCopyrightText = ["2026 TB375FC contributors", "2026 buntOS contributors", "Linux contributors listed in the source files and provenance/buntos.tsv"]
+SPDX-License-Identifier = "(GPL-2.0-only OR BSD-2-Clause) AND BSD-3-Clause-Clear AND GPL-2.0-only"
+
+[[annotations]]
+path = ["kernel/patches/7.3.6/0001-Port-the-seven-TB375FC-board-changes-to-Linux-7.3.6.patch"]
+precedence = "override"
+SPDX-FileCopyrightText = ["2026 TB375FC contributors", "2026 buntOS contributors", "Linux contributors listed in the source files and provenance/buntos.tsv"]
+SPDX-License-Identifier = "(GPL-2.0-only OR BSD-2-Clause) AND (GPL-2.0-only OR MIT) AND BSD-3-Clause-Clear AND GPL-2.0-only AND GPL-2.0-or-later"
+
+[[annotations]]
+path = ["kernel/patches/7.3.6/0002-Recover-local-display-USB-C-radio-regulator-and-came.patch"]
+precedence = "override"
+SPDX-FileCopyrightText = ["2026 TB375FC contributors", "2026 buntOS contributors", "Linux contributors listed in the source files and provenance/buntos.tsv"]
+SPDX-License-Identifier = "(GPL-2.0-only OR BSD-2-Clause) AND BSD-3-Clause-Clear AND GPL-2.0-only AND GPL-2.0-or-later"
+
+[[annotations]]
+path = ["kernel/patches/7.3.6/0003-Adjust-MT7921-TCPM-recovery-and-seamless-60-Hz-switc.patch"]
+precedence = "override"
+SPDX-FileCopyrightText = ["2026 TB375FC contributors", "2026 buntOS contributors", "Linux contributors listed in the source files and provenance/buntos.tsv"]
+SPDX-License-Identifier = "BSD-3-Clause-Clear AND GPL-2.0-only AND GPL-2.0-or-later"
+
+[[annotations]]
+path = ["kernel/tb375fc-efi-kernel.patch"]
+precedence = "override"
+SPDX-FileCopyrightText = ["2026 TB375FC contributors", "2026 buntOS contributors", "Linux contributors listed in the source files and provenance/buntos.tsv"]
+SPDX-License-Identifier = "GPL-2.0-only"

@@ -1,0 +1,18 @@
+// SPDX-License-Identifier: (GPL-2.0-only OR BSD-2-Clause)
+// Minimal storage/display handoff based on the buntOS MT6897 test stages.
+&framebuffer0 { clocks = <&apmixedsys CLK_APMIXED_MMPLL>; };
+&pio { status = "okay"; };
+&apmixedsys { status = "okay"; };
+&topckgen { status = "okay"; };
+&vlpckgen { status = "okay"; };
+&pericfg_ao { status = "okay"; };
+&ufscfg_ao { status = "okay"; };
+&ufscfg_pdn { status = "okay"; };
+&spmi { status = "okay"; };
+// The MT6319 at SPMI USID 8 supplies UFS VCCQ. The stock tree permits
+// AUTO (0), PWM (1) and LP (2). The UFS driver requests AUTO and LP.
+&mt6319_8_vbuck3 { regulator-allowed-modes = <0 2>; };
+&ufsphy { status = "okay"; };
+&ufshci { status = "okay"; };
+&ssusb { status = "okay"; };
+&xsphy { status = "okay"; };

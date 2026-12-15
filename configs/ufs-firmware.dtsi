@@ -1,0 +1,14 @@
+// SPDX-License-Identifier: (GPL-2.0-only OR BSD-2-Clause)
+// Read-only bring-up with the clock and supply state inherited from LK.
+// The MT6897 M-PHY requires no kernel-side power sequence.
+&ufsphy { status = "okay"; };
+&ufshci {
+    /delete-property/ clocks;
+    /delete-property/ clock-names;
+    /delete-property/ operating-points-v2;
+    /delete-property/ resets;
+    /delete-property/ reset-names;
+    /delete-property/ vcc-supply;
+    /delete-property/ vccq-supply;
+    status = "okay";
+};

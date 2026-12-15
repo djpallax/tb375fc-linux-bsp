@@ -1,0 +1,200 @@
+Original patch	Original author	Copyright	SPDX license
+0001-arm64-dts-mediatek-build-Lenovo-TB375FC-and-TB373FU.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only
+0002-spmi-mtk-pmif-Add-workaround-for-FSM-lockup-error-in-read-operation.patch	AngeloGioacchino Del Regno	2026 AngeloGioacchino Del Regno	GPL-2.0-only
+0003-spmi-mtk-pmif-Fix-clock-reference-leak-in-mtk_spmi_bus_probe.patch	Wentao Liang	2026 Wentao Liang	GPL-2.0-only
+0004-dt-bindings-pinctrl-mediatek-add-MT6897-pin-controller.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only OR BSD-2-Clause
+0005-arm64-dts-mediatek-add-MT6897-pinmux-macro-header.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only
+0006-pinctrl-mediatek-add-MT6897-pinctrl-driver.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only
+0007-spmi-mtk-pmif-fix-the-RCS-interrupt-bank-calculation.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only
+0008-spmi-mtk-pmif-set-the-channel-up-before-adding-buses.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only
+0009-dt-bindings-clock-mediatek-add-MT6897-clock-controllers.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only OR BSD-2-Clause
+0010-dt-bindings-mfd-syscon-add-MediaTek-MT6897-hardware-voter.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only
+0011-clk-mediatek-mux-add-hardware-voter-mux-gate-without-FENC.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only
+0012-clk-mediatek-pll-add-hardware-voter-support.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only
+0013-clk-mediatek-add-MT6897-clock-drivers.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only
+0014-dt-bindings-iio-adc-mt6359-Allow-reg-for-SPMI-PMICs-AuxADC.patch	AngeloGioacchino Del Regno	2026 AngeloGioacchino Del Regno	GPL-2.0-only OR BSD-2-Clause
+0015-dt-bindings-mfd-Add-binding-for-MediaTek-MT6363-series-SPMI-PMIC.patch	AngeloGioacchino Del Regno	2026 AngeloGioacchino Del Regno	GPL-2.0-only OR BSD-2-Clause
+0016-mfd-Add-support-for-MediaTek-SPMI-PMICs-and-MT6363-73.patch	AngeloGioacchino Del Regno	2026 AngeloGioacchino Del Regno	GPL-2.0-only
+0017-dt-bindings-input-mediatek-pmic-keys-add-MT6363-keys.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only OR BSD-2-Clause
+0018-Input-mtk-pmic-keys-add-MT6363-support.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only
+0019-dt-bindings-phy-mediatek-ufs-phy-add-MT6897.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only OR BSD-2-Clause
+0020-dt-bindings-ufs-mediatek-ufs-add-MT6897.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only OR BSD-2-Clause
+0021-phy-mediatek-ufs-add-MT6897-support.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only
+0022-scsi-ufs-mediatek-add-MT6897-support.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only
+0023-dt-bindings-regulator-Document-MediaTek-MT6368-PMIC-Regulators.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only OR BSD-2-Clause
+0024-regulator-Add-support-for-MediaTek-MT6368-SPMI-PMIC-Regulators.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only
+0025-dt-bindings-mfd-mediatek-mt6363-Add-MediaTek-MT6368.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only OR BSD-2-Clause
+0026-mfd-mtk-spmi-pmic-Add-support-for-MediaTek-MT6368.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only
+0027-pinctrl-mediatek-mt6897-support-drive-strength.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only
+0028-arm64-dts-mediatek-mt6897-pinfunc-include-mt65xx.h-from-dt-bindings.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only
+0029-dt-bindings-spi-mediatek-spi-mt65xx-add-MT6897.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only OR BSD-2-Clause
+0030-dt-bindings-input-touchscreen-add-Novatek-NT36532.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only OR BSD-2-Clause
+0031-Input-add-Novatek-NT36532-SPI-touchscreen-driver.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only
+0032-dt-bindings-input-add-OnePlus-pogo-pin-keyboard.patch	Yibo Wang	2026 Yibo Wang	GPL-2.0-only
+0033-Input-add-OnePlus-OPPO-Pad-pogo-pin-keyboard-serdev-driver.patch	Yibo Wang	2026 Yibo Wang	GPL-2.0-only
+0034-Input-oneplus-pogo-kbd-add-the-Lenovo-TB375FC-keyboard.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only
+0035-dt-bindings-serial-mediatek-uart-add-MT6897-and-the-pad-mode-register.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only OR BSD-2-Clause
+0036-serial-8250_mtk-select-the-pads-of-a-UART-shared-with-the-UART-hub.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only AND GPL-2.0-or-later
+0037-regulator-mt6363-Use-8-bit-register-values.patch	Alexandre Mergnat	2026 Alexandre Mergnat	GPL-2.0-only
+0038-regulator-mt6363-Fix-VEMC-voltage-selection.patch	Alexandre Mergnat	2026 Alexandre Mergnat	GPL-2.0-only
+0039-regulator-mt6363-Always-report-overcurrent-events.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only
+0040-regulator-mt6363-Cancel-the-overcurrent-work-on-removal.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only
+0041-regulator-mt6363-Fix-the-registers-of-the-VSRAM-CPU-and-APU-LDOs.patch	GIBEOM LEE (이기범)	2026 GIBEOM LEE (이기범)	GPL-2.0-only
+0042-dt-bindings-i2c-i2c-mt65xx-add-MediaTek-MT6897.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only OR BSD-2-Clause
+0043-dt-bindings-clock-mediatek-add-the-MT6897-I2C-clock-gates.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only OR BSD-2-Clause
+0044-clk-mediatek-add-the-MT6897-I2C-clock-gates.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only
+0045-dt-bindings-mfd-add-MediaTek-MT6375.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only OR BSD-2-Clause
+0046-mfd-add-MediaTek-MT6375-core-driver.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only
+0047-power-supply-add-the-MediaTek-MT6375-charger-with-its-OTG-boost.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only
+0048-dt-bindings-power-supply-add-Nuvolta-NU2115-and-Unisemi-UPM6720.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only OR BSD-2-Clause
+0049-power-supply-add-the-NU2115-and-UPM6720-VBUS-input-switch.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only
+0050-dt-bindings-power-mediatek-add-MT6897-power-domains.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only OR BSD-2-Clause
+0051-dt-bindings-mfd-add-MediaTek-MT6897-SCPSYS-and-bus-protection-syscons.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only
+0052-pmdomain-mediatek-Don-t-power-off-default-off-domains-in-probe-cleanup.patch	Nils Büchner	2026 Nils Büchner	GPL-2.0-only
+0053-pmdomain-mediatek-allow-hardware-voter-domains-in-a-direct-control-controller.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only
+0054-pmdomain-mediatek-add-MT6897-power-domains.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only
+0055-dt-bindings-mfd-add-MediaTek-MT6685.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only OR BSD-2-Clause
+0056-dt-bindings-soc-mediatek-add-the-MT6897-connectivity-subsystem.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only OR BSD-2-Clause
+0057-soc-mediatek-add-the-MT6897-connectivity-subsystem-power-driver.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only
+0058-dt-bindings-net-wireless-mt76-add-the-MT6897-Wi-Fi.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only OR BSD-2-Clause
+0059-wifi-mt76-mt7921-let-a-variant-start-firmware-it-did-not-download.patch	buntOS contributors	2026 buntOS contributors	BSD-3-Clause-Clear
+0060-wifi-mt76-mt7921-add-the-MT6897-SoC-bus-variant.patch	buntOS contributors	2026 buntOS contributors	BSD-3-Clause-Clear
+0061-wifi-mt76-mt7921-keep-the-DMA-scheduler-on-in-the-SoC-variant.patch	buntOS contributors	2026 buntOS contributors	BSD-3-Clause-Clear
+0062-wifi-mt76-mt7921-send-the-channels-in-the-old-form-in-the-SoC-variant.patch	buntOS contributors	2026 buntOS contributors	BSD-3-Clause-Clear
+0063-wifi-mt76-mt7921-lay-out-the-scan-request-like-the-SoC-firmware-does.patch	buntOS contributors	2026 buntOS contributors	BSD-3-Clause-Clear
+0064-wifi-mt76-mt792x-let-a-variant-have-its-own-station-commands.patch	buntOS contributors	2026 buntOS contributors	BSD-3-Clause-Clear
+0065-wifi-mt76-mt7921-use-the-legacy-commands-in-the-SoC-variant.patch	buntOS contributors	2026 buntOS contributors	BSD-3-Clause-Clear
+0066-wifi-mt76-mt7921-do-not-bypass-the-DMA-scheduler-while-the-SoC-firmware-starts.patch	buntOS contributors	2026 buntOS contributors	BSD-3-Clause-Clear
+0067-wifi-mt76-mt7921-do-not-remove-a-station-the-SoC-firmware-lost.patch	buntOS contributors	2026 buntOS contributors	BSD-3-Clause-Clear
+0068-wifi-mt76-mt7921-let-mac80211-watch-the-link-in-the-SoC-variant.patch	buntOS contributors	2026 buntOS contributors	BSD-3-Clause-Clear
+0069-wifi-mt76-mt7921-restart-the-SoC-firmware-when-no-frames-come-back.patch	buntOS contributors	2026 buntOS contributors	BSD-3-Clause-Clear
+0070-dt-bindings-mailbox-mediatek-mt8196-gpueb-mbox-add-MT6897.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only OR BSD-2-Clause
+0071-mailbox-mtk-gpueb-add-MT6897.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only
+0072-dt-bindings-power-mediatek-mt8196-gpufreq-add-MT6897.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only OR BSD-2-Clause
+0073-pmdomain-mediatek-mtk-mfg-add-MT6897.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only
+0074-dt-bindings-gpu-mali-valhall-csf-add-MT6897.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only OR BSD-2-Clause
+0075-dt-bindings-nvmem-add-MediaTek-device-information.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only OR BSD-2-Clause
+0076-nvmem-add-MediaTek-device-information-driver.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only
+0077-dt-bindings-thermal-mediatek-lvts-thermal-add-MT6897.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only OR BSD-2-Clause
+0078-thermal-drivers-mediatek-lvts-add-MT6897.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only
+0079-power-supply-mm8013-pace-accesses-add-a-battery-ID.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only
+0080-drm-mipi-dsi-add-flag-for-sending-all-DSC-slices-in-one-packet.patch	Alexander Koskovich	2026 Alexander Koskovich	GPL-2.0-only
+0081-dt-bindings-display-panel-Add-Novatek-NT36532.patch	Junjie Cao	2026 Junjie Cao	GPL-2.0-only OR BSD-2-Clause
+0082-drm-panel-Add-Novatek-NT36532-panel-driver.patch	Junjie Cao	2026 Junjie Cao	GPL-2.0-only
+0083-dt-bindings-display-panel-novatek-nt36532-add-the-Lenovo-TB375FC-panels.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only OR BSD-2-Clause
+0084-drm-panel-novatek-nt36532-add-the-Lenovo-TB375FC-panels.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only
+0085-dt-bindings-net-bluetooth-add-the-MediaTek-MT6897-built-in-Bluetooth.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only OR BSD-2-Clause
+0086-Bluetooth-btmtkbeif-add-the-MediaTek-shared-memory-HCI-transport.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only
+0087-Bluetooth-hci_sync-check-the-command-bit-before-reading-the-sync-train-parameters.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only
+0088-Bluetooth-btmtkbeif-keep-the-MCU-running-while-the-adapter-is-closed.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only
+0090-dt-bindings-power-supply-mt6375-charger-add-the-battery-and-its-gauge.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only OR BSD-2-Clause
+0091-mfd-mt6375-refuse-writes-that-would-harm-the-battery.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only
+0092-power-supply-mt6375-charger-show-the-state-of-charging.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only
+0093-power-supply-mt6375-charger-take-over-charging.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only
+0094-dt-bindings-usb-add-MediaTek-MT6375-TCPC.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only OR BSD-2-Clause
+0095-mfd-mt6375-add-the-interrupts-and-the-TCPC.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only
+0096-usb-typec-tcpci_mt6375-add-MediaTek-MT6375.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only
+0097-power-supply-mt6375-charger-use-the-interrupts.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only
+0098-dt-bindings-power-supply-mt6375-charger-add-the-connector-protection.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only OR BSD-2-Clause
+0099-power-supply-mt6375-charger-protect-the-USB-connector.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only
+0100-dt-bindings-clock-mediatek-add-the-MT6897-display-and-codec-clock-gates.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only OR BSD-2-Clause
+0101-clk-mediatek-gate-add-ops-that-do-not-read-the-gate-status.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only
+0102-clk-mediatek-add-the-MT6897-display-clock-gates.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only
+0103-clk-mediatek-add-the-MT6897-MDP-clock-gates.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only
+0104-clk-mediatek-add-the-MT6897-video-codec-clock-gates.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only
+0110-dt-bindings-rtc-Add-MediaTek-MT6685-PM-Clock-IC-Real-Time-Clock.patch	AngeloGioacchino Del Regno	2025 AngeloGioacchino Del Regno	GPL-2.0-only OR BSD-2-Clause
+0111-dt-bindings-mfd-mediatek-mt6685-add-the-RTC.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only OR BSD-2-Clause
+0112-mfd-mtk-spmi-pmic-add-MediaTek-MT6685.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only
+0113-rtc-add-MediaTek-MT6685-RTC.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only
+0114-spmi-mtk-pmif-clear-the-RCS-events-of-SIDs-without-a-handler.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only
+0120-dt-bindings-arm-mediatek-mmsys-add-the-MT6897-display-controllers.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only OR BSD-2-Clause
+0121-dt-bindings-soc-mediatek-mutex-add-MT6897.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only OR BSD-2-Clause
+0122-dt-bindings-display-mediatek-add-the-MT6897-display-blocks.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only OR BSD-2-Clause
+0123-dt-bindings-phy-mediatek-dsi-phy-add-MT6897.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only OR BSD-2-Clause
+0124-soc-mediatek-mmsys-add-MT6897.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only
+0125-soc-mediatek-mutex-add-MT6897.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only
+0126-clk-mediatek-mt6897-mmsys-let-mtk-mmsys-register-the-display-controllers.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only
+0127-phy-mediatek-mipi-dsi-add-MT6897.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only
+0128-drm-mediatek-Implement-Display-Stream-Compression-support.patch	AngeloGioacchino Del Regno	AngeloGioacchino Del Regno	GPL-2.0-only
+0129-drm-mediatek-mtk_dsi-Cleanup-encoder-if-reset-fails-during-bind.patch	AngeloGioacchino Del Regno	AngeloGioacchino Del Regno	GPL-2.0-only
+0130-drm-mediatek-mtk_dsi-Enable-interrupt-at-component-bind-time.patch	AngeloGioacchino Del Regno	AngeloGioacchino Del Regno	GPL-2.0-only
+0131-drm-mediatek-mtk_dsi-Enable-PM-Runtime-on-probe.patch	AngeloGioacchino Del Regno	AngeloGioacchino Del Regno	GPL-2.0-only
+0132-drm-mediatek-dsi-force-command-mode-in-mtk_dsi_poweron.patch	Ryan Brue	Ryan Brue	GPL-2.0-only
+0133-drm-mediatek-mtk_dsi-do-not-enable-HS-clock-in-pre-enable-for-LPM-panels.patch	Roman Vivchar	Roman Vivchar	GPL-2.0-only
+0134-drm-mediatek-mtk_disp_dsc-add-MT6897.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only
+0135-drm-mediatek-mtk_dsi-add-MT6897-and-its-two-links.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only
+0136-drm-mediatek-mtk_disp_ovl-add-the-OVL_2L-of-MT6897.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only
+0137-drm-mediatek-run-a-path-through-several-controllers-and-two-pipes.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only
+0138-drm-panel-novatek-nt36532-use-low-power-mode-on-the-TB375FC-panels.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only
+0139-drm-panel-novatek-nt36532-unbind-before-the-host-of-the-second-link.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only
+0140-of-reserved_mem-mark-no-map-regions-before-other-reservations.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-or-later
+0141-dt-bindings-usb-mediatek-mtu3-add-mediatek-force-vbus.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only OR BSD-2-Clause
+0142-usb-mtu3-override-the-VBUS-input-when-the-board-asks-for-it.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only
+0143-phy-mediatek-xsphy-clear-U2-DTM0-force-bits-during-init.patch	Nikolai Burov	2026 Nikolai Burov	GPL-2.0-only
+0144-scsi-ufs-host-mediatek-skip-the-HS-G5-sync-length-on-older-devices.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only
+0145-dt-bindings-input-mediatek-mt6779-keypad-add-MT6897.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only OR BSD-2-Clause
+0146-thermal-drivers-mediatek-lvts-an-offset-does-not-change-the-MT6897-readings.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only
+0147-thermal-drivers-mediatek-lvts-let-the-MT6897-GPU-and-APU-zones-wait-for-their-power.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only
+0148-i2c-mt65xx-look-for-the-bus-supply-on-the-controller-only.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only
+0150-iio-adc-mt6359-auxadc-read-the-MT6363-from-the-right-registers.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only
+0151-usb-typec-tcpci_mt6375-look-at-the-pins-again-when-VBUS-returns.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only
+0152-power-supply-mm8013-report-the-current-with-the-documented-sign.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only
+0153-drm-mediatek-keep-the-display-power-domains-on.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only
+0154-dt-bindings-pwm-mediatek-pwm-disp-add-MT6897.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only OR BSD-2-Clause
+0155-drm-panel-novatek-nt36532-take-an-external-backlight-on-the-TB375FC-panels.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only
+0160-ASoC-dt-bindings-add-MediaTek-MT6897-AFE-and-sound-card.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only OR BSD-2-Clause
+0161-ASoC-dt-bindings-add-the-MediaTek-MT6368-codec.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only OR BSD-2-Clause
+0162-ASoC-codecs-add-the-MediaTek-MT6368-capture-path.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only
+0163-ASoC-mediatek-add-the-MT6897-AFE-and-its-machine-driver.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only
+0164-ASoC-dt-bindings-aw88395-allow-a-speaker-id-strap.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only OR BSD-2-Clause
+0165-ASoC-aw88395-pick-the-firmware-by-a-speaker-id-strap.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only
+0166-ASoC-aw88395-lower-the-speaker-limit-as-the-battery-drains.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only
+0167-ASoC-aw88395-keep-the-volume-down-until-the-speaker-s-resistance-is-known.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only
+0170-usb-typec-tcpci_mt6375-keep-the-recheck-after-the-port-reset.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only
+0171-usb-typec-tcpci_mt6375-get-through-a-hard-reset-from-the-source.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only
+0172-power-supply-mt6375-charger-do-not-end-a-charge-far-under-the-voltage-limit.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only
+0173-power-supply-mt6375-charger-follow-the-limit-of-the-port-at-once.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only
+0174-mfd-power-supply-mt6375-allow-the-3-A-of-stock.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only
+0175-dt-bindings-power-supply-add-the-references-for-direct-charging.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only OR BSD-2-Clause
+0176-power-supply-nu2115-charge-directly-from-a-PPS-source-on-the-UPM6720.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only
+0177-power-supply-mt6375-charger-charge-through-a-charge-pump.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only
+0178-dt-bindings-power-supply-mm8013-add-what-a-full-charge-reads.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only OR BSD-2-Clause
+0179-power-supply-mm8013-report-the-charge-against-what-the-charger-fills.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only
+0180-power-supply-mm8013-report-full-when-the-charger-ends-a-charge.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only
+0181-power-supply-mt6375-charger-tell-the-fuel-gauge-how-a-charge-goes.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only
+0182-dt-bindings-input-touchscreen-nt36532-add-the-panel.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only OR BSD-2-Clause
+0183-Input-novatek-nvt-spi-run-the-firmware-only-while-the-panel-is-on.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only
+0184-watchdog-mtk_wdt-stop-a-watchdog-left-running-by-the-bootloader-on-suspend.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-or-later
+0185-dt-bindings-input-mediatek-pmic-keys-add-the-power-key-hold-time.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only OR BSD-2-Clause
+0186-Input-mtk-pmic-keys-sleep-on-a-click-and-power-off-on-a-long-hold.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only
+0187-clk-mediatek-mt6897-keep-univpll-running.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only
+0188-pmdomain-mediatek-mt6897-keep-the-display-domains-on.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only
+0189-drm-mediatek-do-not-ask-for-a-VT-switch-on-system-sleep.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only
+0190-Bluetooth-btmtkbeif-keep-the-MCU-awake-in-a-system-sleep.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only
+0191-pmdomain-mediatek-mtk-mfg-commit-the-OPP-again-after-the-MT6897-GPU-powers-on.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only
+0192-drm-panthor-raise-the-simple_ondemand-thresholds.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only OR MIT
+0193-dt-bindings-soc-mediatek-add-the-MT6897-MCUPM.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only OR BSD-2-Clause
+0194-soc-mediatek-give-the-MT6897-MCUPM-its-time-base.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only
+0195-dt-bindings-timer-mediatek-add-MT6897.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only OR BSD-2-Clause
+0197-drm-mediatek-write-two-pipes-at-commit-time-and-finish-the-flip-once-loaded.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only
+0201-drm-panthor-take-the-busy-time-from-job-timestamps.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only OR MIT
+0202-drm-panthor-raise-the-GPU-frequency-in-steps.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only OR MIT
+0203-drm-panthor-add-an-optional-soft-frequency-ceiling.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only OR MIT
+0204-power-supply-mt6375-charger-keep-charging-gently-in-suspend.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only
+0205-power-supply-mt6375-charger-charge-as-awake-in-a-watched-suspend.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only
+0206-dt-bindings-mfd-mediatek-mt6685-add-the-interrupt-controller.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only OR BSD-2-Clause
+0207-mfd-mtk-spmi-pmic-take-the-interrupt-of-the-MT6685-RTC.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only
+0208-rtc-mt6685-add-the-alarm.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only
+0210-dt-bindings-iommu-memory-mediatek-add-MT6897.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only OR BSD-2-Clause
+0211-iommu-mediatek-add-the-MT6897-multimedia-IOMMUs.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only
+0212-memory-mtk-smi-add-MT6897.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only
+0213-iommu-mediatek-tell-the-MT6897-hypervisor-about-changed-mappings.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only
+0214-dt-bindings-memory-mediatek-add-the-MT6897-video-coprocessor-port.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only OR BSD-2-Clause
+0215-iommu-mediatek-let-an-MT6897-master-without-a-larb-attach.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only
+0216-iommu-mediatek-have-the-MT6897-protected-banks-set-up.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only
+0217-dt-bindings-soc-mediatek-add-the-MT6897-video-coprocessor.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only OR BSD-2-Clause
+0218-soc-mediatek-add-the-MT6897-video-coprocessor.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only
+0219-dt-bindings-soc-mediatek-dvfsrc-add-MT6897.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only OR BSD-2-Clause
+0220-soc-mediatek-mtk-dvfsrc-add-MT6897.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only
+0221-dt-bindings-media-mediatek-add-the-MT6897-video-decoder.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only OR BSD-2-Clause
+0222-media-mediatek-add-the-MT6897-video-decoder.patch	buntOS contributors	2026 buntOS contributors	GPL-2.0-only

@@ -1,0 +1,6 @@
+This distribution contains separately licensed works. Retain upstream notices.
+The TB375FC contributors' original code without a more specific notice is
+provided under GPL-2.0-only. Original research documents are CC-BY-SA-4.0.
+See REUSE.toml, THIRD_PARTY.md and LICENSES/ for exceptions and full terms.
+Linux branches carry their own COPYING, LICENSES and per-file notices.
+No rights in vendor firmware, ROMs or calibration files are supplied here.

@@ -1,0 +1,5 @@
+// SPDX-License-Identifier: (GPL-2.0-only OR BSD-2-Clause)
+// The TB375FC board DTS already declares the keyboard and its pin states.
+&uart3 {
+    status = "okay";
+};

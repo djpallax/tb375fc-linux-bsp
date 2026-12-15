@@ -1,0 +1,13 @@
+[Unit]
+Description=Initialize TB375FC onboard audio
+After=systemd-udev-trigger.service
+ConditionPathExists=/sys/firmware/devicetree/base/sound/status
+
+[Service]
+Type=oneshot
+ExecCondition=/bin/sh -c 'test "$(tr -d "\\000" </sys/firmware/devicetree/base/sound/status)" = okay'
+ExecStart=/usr/local/sbin/tb375fc-audio
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

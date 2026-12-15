@@ -1,0 +1,14 @@
+// SPDX-License-Identifier: (GPL-2.0-only OR BSD-2-Clause)
+// Apply after usb-c-dp-aux-test.dtsi.
+&{/soc/dp-tx@11e10000} {
+    reg = <0 0x11e10000 0 0x5000>, <0 0x1400b000 0 0x1000>;
+    reg-names = "tx", "intf";
+    power-domains = <&scpsys MT6897_POWER_DOMAIN_DP_TX>,
+                    <&scpsys MT6897_POWER_DOMAIN_DIS0_SHUTDOWN>;
+    power-domain-names = "tx", "intf";
+    clocks = <&topckgen CLK_TOP_DP>,
+             <&dispsys0 CLK_DISPSYS0_DISP_DP_INTF0>,
+             <&dispsys0 CLK_DISPSYS0_DP_CLK>,
+             <&topckgen CLK_TOP_TVDPLL_D16>;
+    clock-names = "pixel", "engine", "output", "pixel-parent";
+};

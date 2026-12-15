@@ -1,0 +1,73 @@
+#!/bin/bash
+# SPDX-FileCopyrightText: 2026 buntOS contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Adapted from buntOS slot-keep. The AOSP bootloader_control lives in misc
+# at offset 0x800. Refresh B retries only after a healthy boot. --android
+# selects a previously successful A while preserving both slots' success bits.
+# --trial-b-once limits an already selected experimental B to one LK attempt.
+set -euo pipefail
+
+action=keep
+case ${1:-} in
+    --android) action=android; shift ;;
+    --trial-b-once) action=trial; shift ;;
+esac
+misc=${1:-/dev/disk/by-partlabel/misc}
+exec {lock}<>"$misc"
+flock -x "$lock"
+offset=$((0x800))
+
+die() {
+	echo "slot-keep: $*" >&2
+	exit 1
+}
+
+# Emit the numeric arguments as bytes.
+emit() {
+	local v
+	for v in "$@"; do
+		# shellcheck disable=SC2059 # 형식 문자열로 바이트를 만든다
+		printf "\\x$(printf %02x "$v")"
+	done
+}
+
+# The gzip trailer stores CRC32 in little-endian order.
+crc32_bytes() {
+	gzip -c | tail -c 8 | head -c 4 | od -An -v -tu1
+}
+
+mapfile -t b < <(dd if="$misc" bs=32 count=1 iflag=skip_bytes skip="$offset" 2>/dev/null | od -An -v -tu1 -w1 | tr -d ' ')
+[[ ${#b[@]} -eq 32 ]] || die "Short bootloader_control read"
+((b[4] == 0x42 && b[5] == 0x43 && b[6] == 0x41 && b[7] == 0x42)) || die "Unexpected magic"
+((b[8] == 1 && b[9] == 2)) || die "Unknown version or slot count"
+
+read -r -a crc < <(emit "${b[@]:0:28}" | crc32_bytes)
+[[ "${crc[*]}" == "${b[28]} ${b[29]} ${b[30]} ${b[31]}" ]] || die "Boot control CRC mismatch"
+
+# Priority occupies bits 0..3, tries 4..6, success bit 7.
+if [[ $action != keep ]]; then
+    (( (b[12] & 0x80) && (b[12] & 15) && !(b[13] & 1) )) || die "A has no successful boot record"
+fi
+if (((b[14] & 15) <= (b[12] & 15))); then
+    [[ $action != trial ]] || die "B is not selected for the next boot"
+    [[ $action == keep || ( $((b[12] & 15)) -gt $((b[14] & 15)) ) ]] || die "Ambiguous slot priority"
+    exit 0
+fi
+if [[ $action == trial ]]; then
+    (( !(b[14] & 0x80) && (b[14] & 0x70) && !(b[15] & 1) )) || die "B is not an unconfirmed bootable slot"
+    b[14]=$(((b[14] & 0x0f) | 0x10))
+elif [[ $action == android ]]; then
+    b[12]=$(((b[12] & 0xf0) | 15))
+    b[14]=$(((b[14] & 0xf0) | 14))
+else
+    (( ((b[14] >> 4) & 7) != 7 )) || exit 0
+    b[14]=$(((b[14] & 0x8f) | 0x70))
+fi
+read -r -a crc < <(emit "${b[@]:0:28}" | crc32_bytes)
+
+tmp=$(mktemp)
+trap 'rm -f "$tmp"' EXIT
+emit "${b[@]:0:28}" "${crc[@]}" >"$tmp"
+dd if="$tmp" of="$misc" bs=32 count=1 oflag=seek_bytes,dsync seek="$offset" conv=notrunc 2>/dev/null
+dd if="$misc" bs=32 count=1 iflag=skip_bytes skip="$offset" status=none | cmp - "$tmp"
+echo "Verified boot control update ($action)"

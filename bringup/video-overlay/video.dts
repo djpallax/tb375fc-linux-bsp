@@ -1,0 +1,15 @@
+// SPDX-License-Identifier: GPL-2.0-only
+/dts-v1/;
+/plugin/;
+
+&{/soc/clock-controller@1600f000} { status = "okay"; };
+&{/soc/clock-controller@1602f000} { status = "okay"; };
+&{/soc/smi@1e80f000} { status = "okay"; };
+&{/soc/smi@1e801000} { status = "okay"; };
+&{/soc/larb@1602e000} { status = "okay"; };
+&{/soc/larb@1600d000} { status = "okay"; };
+&{/soc/iommu@1e810000} { status = "okay"; };
+&{/soc/iommu@1e802000} { status = "okay"; };
+&{/soc/system-controller@1c00f000} { status = "okay"; };
+&{/soc/vcp@1ea00000} { status = "okay"; };
+&{/soc/video-codec@16000000} { status = "okay"; };

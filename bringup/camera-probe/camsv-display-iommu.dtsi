@@ -1,0 +1,27 @@
+// SPDX-License-Identifier: (GPL-2.0-only OR BSD-2-Clause)
+// Append after camsv-dma.dtsi.
+&{/soc} {
+    display_larb0: larb@1440c000 {
+        compatible = "mediatek,mt6897-smi-larb";
+        reg = <0 0x1440c000 0 0x1000>;
+        mediatek,larb-id = <0>;
+        mediatek,smi = <&smi_disp_common>;
+        power-domains = <&scpsys 28>;
+        clocks = <&ovlsys0 24>, <&ovlsys0 24>;
+        clock-names = "apb", "smi";
+    };
+
+    display_larb20: larb@1460c000 {
+        compatible = "mediatek,mt6897-smi-larb";
+        reg = <0 0x1460c000 0 0x1000>;
+        mediatek,larb-id = <20>;
+        mediatek,smi = <&smi_disp_common>;
+        power-domains = <&scpsys 29>;
+        clocks = <&ovlsys1 24>, <&ovlsys1 24>;
+        clock-names = "apb", "smi";
+    };
+};
+
+&ovl_2l0 { iommus = <&disp_iommu 0x001>, <&disp_iommu 0x000>; };
+&ovl_2l1 { iommus = <&disp_iommu 0x281>, <&disp_iommu 0x280>; };
+&disp_iommu { mediatek,larbs = <&display_larb0 &display_larb20 &camera_larb14>; };

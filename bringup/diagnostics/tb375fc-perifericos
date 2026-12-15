@@ -1,0 +1,94 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-2.0-only
+# Read-only checks. Device presence does not establish end-to-end operation.
+set -u
+shopt -s nullglob
+
+report() { printf '%-13s %-27s %s\n' "$1" "$2" "${3:-}"; }
+present() {
+    local label=$1
+    shift
+    if (($#)) && [[ -e $1 ]]; then
+        report DETECTADO "$label" "$1 ($#)"
+    else
+        report SIN_NODO "$label"
+    fi
+}
+input_name() {
+    if grep -qiE "$2" /proc/bus/input/devices; then
+        report DETECTADO "$1" 'Verificar con interacción física'
+    else
+        report SIN_NODO "$1"
+    fi
+}
+
+printf 'TB375FC · diagnóstico de solo lectura\n%s · %s\n\n' "$(date -Is)" "$(uname -r)"
+input_name 'Táctil Novatek' 'Name=.*(Novatek.*Touchscreen|NVT.*Touchscreen)'
+input_name 'Lápiz' 'Name=.*(Stylus|Novatek.*Pen)'
+input_name 'Teclas de volumen' 'Name=.*mt6779-keypad'
+input_name 'Botón de encendido' 'Name=.*(pmic.*keys|power.*key|mtk-pmic-keys)'
+input_name 'Sensor Hall' 'Name=.*(hall|gpio-keys)'
+present 'Panel interno' /sys/class/drm/card*-DSI-*
+present 'GPU render' /dev/dri/renderD*
+present 'Temperatura' /sys/class/thermal/thermal_zone*
+present 'Frecuencia CPU' /sys/devices/system/cpu/cpufreq/policy*
+present 'Refresco dinámico' /sys/module/mediatek_drm/parameters/seamless_vfp
+present 'Batería' /sys/class/power_supply/mm8013
+present 'Cargador' /sys/class/power_supply/mt6375-charger
+present 'Reproducción ALSA' /dev/snd/pcm*p
+present 'Captura ALSA' /dev/snd/pcm*c
+present 'Consola USB' /dev/ttyGS*
+present 'Puerto USB-C' /sys/class/typec/port*
+present 'Acelerómetro IIO' /sys/bus/iio/devices/iio:device*/in_accel_x*
+present 'Topología de cámara' /dev/media*
+present 'Nodo de video' /dev/video*
+present 'Huella (nodo)' /dev/goodix_fp
+present 'Salida externa DRM' /sys/class/drm/card*-DP-* /sys/class/drm/card*-HDMI-*
+
+cards=(/sys/bus/mmc/devices/*/type)
+if ((${#cards[@]})) && grep -qhx SD "${cards[@]}"; then
+    report DETECTADO 'microSD interna'
+else
+    report SIN_TARJETA 'microSD interna'
+fi
+
+if command -v nmcli >/dev/null; then
+    wifi=$(nmcli -t -f DEVICE,TYPE,STATE device | awk -F: '$2=="wifi" {print $1, $3}')
+    report ESTADO 'Wi-Fi' "${wifi:-Sin interfaz WLAN}"
+fi
+if command -v bluetoothctl >/dev/null; then
+    bt=$(timeout 4 bluetoothctl show 2>/dev/null | awk '/Powered:/ {print $2}')
+    report ESTADO Bluetooth "${bt:-Sin controlador}"
+fi
+if [[ -r /sys/power/mem_sleep ]]; then
+    report ESTADO 'Suspensión' "$(cat /sys/power/mem_sleep) · sin prueba de suspensión"
+fi
+for status in /sys/class/drm/card*-*/status; do
+    connector=${status%/status}
+    report ESTADO "${connector##*/}" "$(cat "$status")"
+done
+for connector in /sys/class/drm/card*-DP-* /sys/class/drm/card*-HDMI-*; do
+    [[ $(cat "$connector/status") == connected ]] || continue
+    printf '\n%s · modos que ofrece DRM\n' "${connector##*/}"
+    cat "$connector/modes"
+    if command -v edid-decode >/dev/null && [[ -r $connector/edid ]]; then
+        printf '\n%s · resoluciones y audio anunciados por el monitor\n' "${connector##*/}"
+        edid-decode "$connector/edid"
+    fi
+done
+if command -v aplay >/dev/null; then
+    printf '\nSalidas de audio ALSA\n'
+    aplay -l
+fi
+if [[ -n ${WAYLAND_DISPLAY:-}${DISPLAY:-} ]] && command -v kscreen-doctor >/dev/null; then
+    printf '\nPantallas y modos activos en Plasma\n'
+    kscreen-doctor -o
+fi
+for attribute in status capacity voltage_now current_now; do
+    path=/sys/class/power_supply/mm8013/$attribute
+    [[ -r $path ]] && report ESTADO "Batería $attribute" "$(cat "$path")"
+done
+printf '\nDETECTADO indica enumeración. Probá audio, táctil, cámara, carga, hub y monitor por separado.\n'
+if [[ ${1:-} == --pause && -t 0 ]]; then
+    read -r -p 'Enter para cerrar…' _
+fi

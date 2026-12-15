@@ -1,0 +1,5 @@
+// SPDX-License-Identifier: (GPL-2.0-only OR BSD-2-Clause)
+// Enable battery telemetry without taking ownership of the charger.
+&imp_iic_wrap_s { status = "okay"; };
+&i2c7 { status = "okay"; };
+&mt6685_rtc { status = "okay"; };

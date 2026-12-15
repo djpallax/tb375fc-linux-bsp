@@ -1,0 +1,10 @@
+// SPDX-License-Identifier: (GPL-2.0-only OR BSD-2-Clause)
+// Diagnostic override for usb-c-host.dtsi with the SuperSpeed PHY disabled.
+&ssusb {
+    phys = <&u2port0 PHY_TYPE_USB2>;
+    mediatek,u3p-dis-msk = <1>;
+};
+
+&xhci0 {
+    mediatek,u3p-dis-msk = <1>;
+};

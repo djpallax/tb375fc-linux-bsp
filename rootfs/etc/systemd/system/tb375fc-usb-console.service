@@ -1,0 +1,13 @@
+[Unit]
+Description=TB375FC Arch boot record and USB serial console
+RequiresMountsFor=/sys/kernel/config /var/lib
+Wants=tb375fc-usb-getty.timer
+Before=tb375fc-usb-getty.timer
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/tb375fc-usb-console
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

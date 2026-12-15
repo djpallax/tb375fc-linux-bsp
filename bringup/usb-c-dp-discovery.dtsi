@@ -1,0 +1,52 @@
+// SPDX-License-Identifier: (GPL-2.0-only OR BSD-2-Clause)
+// Apply after usb-c-host.dtsi. Diagnostic only until the high-speed lane
+// selector and MT6897 DRM output path are available.
+&mt6375_tcpc {
+    connector {
+        /delete-node/ port;
+
+        altmodes {
+            displayport {
+                svid = /bits/ 16 <0xff01>;
+                // DFP_D receptacle, DP signalling, pin assignments C/D/E.
+                vdo = <0x00001c46>;
+            };
+        };
+
+        ports {
+            #address-cells = <1>;
+            #size-cells = <0>;
+
+            port@0 {
+                reg = <0>;
+                typec_role: endpoint {
+                    remote-endpoint = <&usb_role_sw>;
+                };
+            };
+
+            port@2 {
+                reg = <2>;
+                typec_sbu: endpoint {
+                    remote-endpoint = <&fsa4480_sbu>;
+                };
+            };
+        };
+    };
+};
+
+&i2c7 {
+    status = "okay";
+
+    typec-mux@43 {
+        compatible = "fcs,fsa4480";
+        reg = <0x43>;
+        mode-switch;
+        orientation-switch;
+
+        port {
+            fsa4480_sbu: endpoint {
+                remote-endpoint = <&typec_sbu>;
+            };
+        };
+    };
+};

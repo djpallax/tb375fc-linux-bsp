@@ -1,0 +1,80 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+port=/sys/class/typec/port0
+partner=${port}-partner
+partner_path=$(readlink -e "$partner") || exit 0
+
+same_partner() {
+    test -d "$partner_path" && test "$(readlink -e "$partner")" = "$partner_path"
+}
+
+# Discover Identity comes after registration of the Type-C partner.
+for ((retry = 0; retry < 16; retry++)); do
+    same_partner || exit 0
+    header=$(cat "$partner/identity/id_header" 2>/dev/null || true)
+    product=$(cat "$partner/identity/product" 2>/dev/null || true)
+    if [[ "$header" == 0x????35a3 && "$product" == 0x00000306 ]]; then
+        break
+    fi
+    sleep 0.5
+done
+[[ "$header" == 0x????35a3 && "$product" == 0x00000306 ]] || exit 0
+
+# Give the hub's own DR_SWAP a chance to complete first.
+sleep 1
+same_partner || exit 0
+if grep -Fq '[device]' "$port/data_role"; then
+    grep -Fqx usb_power_delivery "$port/power_operation_mode" || exit 0
+    printf 'Solicitando rol USB host para el hub.\n'
+    timeout 8 bash -c 'printf "host\n" > "$1/data_role"' _ "$port"
+fi
+
+# A reset can restore USB host mode while leaving the tablet powering the hub.
+# Ask the identified hub to take over power once the PD contract is ready.
+if same_partner &&
+    grep -Fq '[host]' "$port/data_role" &&
+    grep -Fq '[source]' "$port/power_role" &&
+    grep -Fqx usb_power_delivery "$port/power_operation_mode"; then
+    # The swap can cause another attach event. Avoid a retry loop if the
+    # partner reappears without a source contract, such as with no charger.
+    read -r uptime _ </proc/uptime
+    now=${uptime%%.*}
+    last=$(cat /run/tb375fc-hub-power-swap 2>/dev/null || true)
+    if [[ ! $last =~ ^[0-9]+$ ]] || (( now - last >= 20 )); then
+        printf '%s\n' "$now" > /run/tb375fc-hub-power-swap
+        printf 'Solicitando rol USB sink para recuperar la carga del hub.\n'
+        # A successful renegotiation can replace the partner and interrupt
+        # the sysfs write. Read the resulting role before treating it as a failure.
+        timeout 8 bash -c 'printf "sink\n" > "$1/power_role"' _ "$port" || :
+        for ((retry = 0; retry < 16; retry++)); do
+            if grep -Fq '[sink]' "$port/power_role" &&
+                grep -Fqx usb_power_delivery "$port/power_operation_mode"; then
+                printf 'El puerto volvió al rol USB sink con PD.\n'
+                break
+            fi
+            sleep 0.5
+        done
+    fi
+fi
+
+controller=/sys/bus/platform/devices/11200000.usb
+shopt -s nullglob
+for ((retry = 0; retry < 20; retry++)); do
+    same_partner || exit 0
+    grep -Fq '[host]' "$port/data_role" || exit 0
+    for root_hub in "$controller"/usb[0-9]*; do
+        bus=$(cat "$root_hub/busnum")
+        children=("$root_hub/$bus-"[1-9]*)
+        if (( ${#children[@]} )); then
+            exit 0
+        fi
+    done
+
+    last_event=$(dmesg | awk '/xhci-mtk 11200000.usb: (HC died;|new USB bus registered)/ { last = $0 } END { print last }')
+    if [[ "$last_event" == *'HC died;'* ]]; then
+        printf 'Reinicializando xHCI después de HC died.\n'
+        exec /bin/bash /usr/local/sbin/tb375fc-hub-recover-xhci
+    fi
+    sleep 1
+done

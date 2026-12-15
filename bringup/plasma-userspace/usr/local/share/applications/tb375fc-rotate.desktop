@@ -1,0 +1,21 @@
+[Desktop Entry]
+Type=Application
+Name=Pantalla horizontal
+Comment=Girar la pantalla interna de la TB375FC
+Icon=preferences-desktop-display
+Exec=/usr/local/bin/tb375fc-rotate normal
+OnlyShowIn=KDE;
+Categories=Settings;
+Actions=Left;Right;Inverted;
+
+[Desktop Action Left]
+Name=Vertical hacia la izquierda
+Exec=/usr/local/bin/tb375fc-rotate left
+
+[Desktop Action Right]
+Name=Vertical hacia la derecha
+Exec=/usr/local/bin/tb375fc-rotate right
+
+[Desktop Action Inverted]
+Name=Horizontal invertida
+Exec=/usr/local/bin/tb375fc-rotate inverted

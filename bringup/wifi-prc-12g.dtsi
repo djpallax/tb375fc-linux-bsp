@@ -1,0 +1,29 @@
+// SPDX-License-Identifier: (GPL-2.0-only OR BSD-2-Clause)
+// LK normal boot addresses measured on the PRC 12 GiB unit.
+&reserved_memory {
+    connsys_lk: firmware@8cc00000 {
+        reg = <0 0x8cc00000 0 0x00d00000>;
+        no-map;
+    };
+    wifi_dma_lk: dma-pool@8d900000 {
+        reg = <0 0x8d900000 0 0x01400000>;
+        no-map;
+    };
+};
+
+&mt6685 { status = "okay"; };
+&mt6363_vcn13 { status = "okay"; };
+&mt6363_vrfio18 { status = "okay"; };
+&mt6368_vant18 { status = "okay"; };
+&mt6368_vcn33_1 { status = "okay"; };
+&mt6368_vcn33_2 { status = "okay"; };
+
+&consys {
+    emi-addr = /bits/ 64 <0x8cc00000>;
+    status = "okay";
+};
+
+&wifi {
+    memory-region = <&wifi_dma_lk>;
+    status = "okay";
+};

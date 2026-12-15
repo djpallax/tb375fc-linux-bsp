@@ -1,0 +1,9 @@
+#!/bin/sh
+
+bridge=/usr/local/lib/tb375fc-firefox-render.so
+if [ "${XDG_SESSION_TYPE:-}" = wayland ] &&
+    [ -r "$bridge" ] &&
+    grep -azFxq lenovo,tb375fc /sys/firmware/devicetree/base/compatible; then
+    export LD_PRELOAD="$bridge${LD_PRELOAD:+:$LD_PRELOAD}"
+fi
+exec /usr/lib/firefox/firefox "$@"

@@ -1,0 +1,7 @@
+// SPDX-License-Identifier: (GPL-2.0-only OR BSD-2-Clause)
+// Limit sink negotiation during initial tests of the MT6375 charger.
+&mt6375_tcpc {
+    connector {
+        sink-pdos = <PDO_FIXED(5000, 3000, PDO_FIXED_USB_COMM)>;
+    };
+};

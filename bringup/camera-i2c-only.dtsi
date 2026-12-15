@@ -1,0 +1,14 @@
+// SPDX-License-Identifier: (GPL-2.0-only OR BSD-2-Clause)
+// Apply to the complete working Arch board profile before adding sensors.
+&imp_iic_wrap_en { status = "okay"; };
+&imp_iic_wrap_es { status = "okay"; };
+
+&i2c4 {
+    status = "okay";
+    clock-frequency = <1000000>;
+};
+
+&i2c9 {
+    status = "okay";
+    clock-frequency = <400000>;
+};

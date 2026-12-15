@@ -1,0 +1,7 @@
+[Unit]
+Description=Watch for a configured TB375FC USB console
+
+[Timer]
+OnActiveSec=2s
+OnUnitInactiveSec=2s
+AccuracySec=1s

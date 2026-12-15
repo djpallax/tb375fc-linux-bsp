@@ -1,0 +1,8 @@
+[Unit]
+Description=Restore host data and PD charging on TB375FC hub attach
+ConditionPathExists=/sys/class/typec/port0-partner
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/tb375fc-hub-attach
+TimeoutStartSec=60

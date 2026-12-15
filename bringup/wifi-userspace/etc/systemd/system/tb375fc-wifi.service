@@ -1,0 +1,15 @@
+[Unit]
+Description=Initialize the MediaTek Wi-Fi radio supplied by LK
+ConditionPathExists=/usr/lib/firmware/lenovo/tb375fc/wifi-nvram.bin
+After=systemd-udev-trigger.service
+Before=network-pre.target iwd.service
+
+[Service]
+Type=oneshot
+ExecCondition=/bin/sh -c 'test "$(tr -d "\\000" </sys/firmware/devicetree/base/soc/wifi@18000000/status)" = okay'
+ExecStart=/usr/bin/modprobe mt7921soc
+ExecStop=/usr/bin/modprobe -r mt7921soc
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

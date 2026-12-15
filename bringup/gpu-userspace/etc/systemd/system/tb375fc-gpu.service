@@ -1,0 +1,13 @@
+[Unit]
+Description=Initialize the TB375FC Mali GPU through Panthor
+After=tb375fc-display.service systemd-udev-trigger.service
+Before=graphical.target
+
+[Service]
+Type=oneshot
+ExecCondition=/bin/sh -c 'test "$(tr -d "\\000" </sys/firmware/devicetree/base/soc/gpu@13000000/status)" = okay'
+ExecStart=/usr/bin/modprobe panthor
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

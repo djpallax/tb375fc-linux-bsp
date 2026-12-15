@@ -1,0 +1,8 @@
+// SPDX-License-Identifier: (GPL-2.0-only OR BSD-2-Clause)
+// Keep the board routes and calibration requirements defined in the base DTS.
+&imp_iic_wrap_c { status = "okay"; };
+&i2c6 { status = "okay"; };
+&afe { status = "okay"; };
+&mt6368_codec { status = "okay"; };
+&mt6368_vaud18 { status = "okay"; };
+&sound { status = "okay"; };

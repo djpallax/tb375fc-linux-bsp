@@ -1,0 +1,5 @@
+[Match]
+Driver=r8152
+
+[Link]
+Unmanaged=yes

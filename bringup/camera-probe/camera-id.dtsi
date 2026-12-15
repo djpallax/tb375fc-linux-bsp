@@ -1,0 +1,80 @@
+// SPDX-License-Identifier: (GPL-2.0-only OR BSD-2-Clause)
+// Append after camera-rails.dtsi. Active-low reset, active-high enable GPIOs.
+/ {
+    camera-id-rear {
+        compatible = "lenovo,tb375fc-camera-id";
+        lenovo,rear-camera;
+        i2c-bus = <&i2c4>;
+        reset-gpios = <&pio 116 1>;
+        analog-enable-gpios = <&pio 36 0>;
+        core-enable-gpios = <&pio 38 0>;
+        dovdd-supply = <&camera_dovdd>;
+        afvdd-supply = <&camera_afvdd>;
+        clocks = <&topckgen 14>;
+        clock-names = "mclk";
+        pinctrl-names = "mclk-active", "mclk-idle";
+        pinctrl-0 = <&camera_rear_clock>;
+        pinctrl-1 = <&camera_rear_idle>;
+    };
+
+    camera-id-front {
+        compatible = "lenovo,tb375fc-camera-id";
+        i2c-bus = <&i2c9>;
+        reset-gpios = <&pio 118 1>;
+        analog-enable-gpios = <&pio 36 0>;
+        core-enable-gpios = <&pio 37 0>;
+        dovdd-supply = <&camera_dovdd>;
+        clocks = <&topckgen 16>;
+        clock-names = "mclk";
+        pinctrl-names = "mclk-active", "mclk-idle";
+        pinctrl-0 = <&camera_front_clock>;
+        pinctrl-1 = <&camera_front_idle>;
+    };
+};
+
+&pio {
+    camera_rear_bus: camera-rear-i2c {
+        pins {
+            pinmux = <0x9101 0x9201>;
+        };
+    };
+    camera_front_bus: camera-front-i2c {
+        pins {
+            pinmux = <0x9b01 0x9c01>;
+        };
+    };
+    camera_rear_clock: camera-rear-clock {
+        pins {
+            pinmux = <0x7c01>;
+            drive-strength = <6>;
+        };
+    };
+    camera_rear_idle: camera-rear-idle {
+        pins {
+            pinmux = <0x7c00>;
+            output-low;
+        };
+    };
+    camera_front_clock: camera-front-clock {
+        pins {
+            pinmux = <0x7e01>;
+            drive-strength = <2>;
+        };
+    };
+    camera_front_idle: camera-front-idle {
+        pins {
+            pinmux = <0x7e00>;
+            output-low;
+        };
+    };
+};
+
+&i2c4 {
+    pinctrl-names = "default";
+    pinctrl-0 = <&camera_rear_bus>;
+};
+
+&i2c9 {
+    pinctrl-names = "default";
+    pinctrl-0 = <&camera_front_bus>;
+};

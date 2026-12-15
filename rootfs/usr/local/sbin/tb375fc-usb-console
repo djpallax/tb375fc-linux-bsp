@@ -1,0 +1,38 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-only
+set -eu
+. /usr/lib/os-release
+root_source=$(findmnt -nro SOURCE /)
+marker="TB375FC_ARCH_ROOT id=$ID kernel=$(uname -r) root=$root_source pid1=$(cat /proc/1/comm)"
+printf '%s\n' "$marker" >/dev/console
+printf '<5>%s\n' "$marker" >/dev/kmsg
+install -d /var/lib/tb375fc
+printf '%s\n' "$marker" > /var/lib/tb375fc/last-boot
+sync -f /var/lib/tb375fc/last-boot
+
+g=/sys/kernel/config/usb_gadget/tb375fc
+mkdir -p "$g"
+if [ -z "$(cat "$g/UDC")" ]; then
+    echo 0x1d6b > "$g/idVendor"
+    echo 0x0104 > "$g/idProduct"
+    mkdir -p "$g/strings/0x409" "$g/configs/c.1/strings/0x409" "$g/functions/acm.GS0"
+    echo TB375FC > "$g/strings/0x409/manufacturer"
+    echo 'Arch Linux ARM console' > "$g/strings/0x409/product"
+    echo 'ACM console' > "$g/configs/c.1/strings/0x409/configuration"
+    if [ ! -L "$g/configs/c.1/acm.GS0" ]; then
+        ln -s "$g/functions/acm.GS0" "$g/configs/c.1/acm.GS0"
+    fi
+    n=0
+    while [ "$n" -lt 30 ]; do
+        for udc in /sys/class/udc/*; do
+            if [ -e "$udc" ]; then
+                basename "$udc" > "$g/UDC"
+                exit 0
+            fi
+        done
+        sleep 1
+        n=$((n + 1))
+    done
+    echo 'USB device controller unavailable' >&2
+    exit 1
+fi

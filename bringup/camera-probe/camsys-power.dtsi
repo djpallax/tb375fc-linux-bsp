@@ -1,0 +1,56 @@
+// SPDX-License-Identifier: (GPL-2.0-only OR BSD-2-Clause)
+// Append after camsys-clocks.dtsi. The test runs only when its module is loaded.
+&{/soc} {
+    camera_vcore_clk: clock-controller@1b204000 {
+        compatible = "mediatek,mt6897-camsys-vcore", "syscon";
+        reg = <0 0x1b204000 0 0x1000>;
+        #clock-cells = <1>;
+    };
+
+    camera-power-test@11c80000 {
+        reg = <0 0x11c80000 0 0x30000>;
+        reg-names = "ana-rx";
+        compatible = "lenovo,tb375fc-camera-power-test";
+        power-domains = <&scpsys 17>, <&scpsys 30>;
+        power-domain-names = "cam-main", "csi-rx";
+        clocks = <&camera_main_clk 0>, <&camera_main_clk 1>, <&camera_main_clk 2>,
+                 <&topckgen 33>, <&topckgen 34>, <&topckgen 35>,
+                 <&topckgen 36>, <&topckgen 37>, <&topckgen 38>, <&topckgen 81>;
+        clock-names = "cam", "camtg", "seninf", "top-seninf", "top-seninf1",
+                      "top-seninf2", "top-seninf3", "top-seninf4",
+                      "top-seninf5", "top-camtm";
+        lenovo,camsys = <&camera_main_clk>;
+    };
+};
+
+&scpsys {
+    power-domain@7 {
+        power-domain@10 {
+            reg = <16>;
+            #address-cells = <1>;
+            #size-cells = <0>;
+            #power-domain-cells = <1>;
+            clocks = <&camera_vcore_clk 0>;
+            clock-names = "cam-vcore-0";
+
+            power-domain@11 {
+                reg = <17>;
+                #power-domain-cells = <0>;
+                domain-supply = <&mt6319_6_vbuck1>;
+                clocks = <&topckgen 80>,
+                         <&camera_main_clk 7>, <&camera_main_clk 8>,
+                         <&camera_main_clk 10>, <&camera_main_clk 9>,
+                         <&camera_main_clk 3>, <&camera_main_clk 4>,
+                         <&camera_main_clk 5>, <&camera_main_clk 6>;
+                clock-names = "cam", "cam-main-0", "cam-main-1", "cam-main-2",
+                              "cam-main-3", "cam-main-4", "cam-main-5",
+                              "cam-main-6", "cam-main-7";
+            };
+        };
+    };
+
+    power-domain@1e {
+        reg = <30>;
+        #power-domain-cells = <0>;
+    };
+};

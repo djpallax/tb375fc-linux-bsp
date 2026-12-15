@@ -1,0 +1,32 @@
+// SPDX-License-Identifier: (GPL-2.0-only OR BSD-2-Clause)
+// USB 2.0 role switching. Add after the TCPC and VBUS regulator are verified.
+&mt6375_tcpc {
+    connector {
+        data-role = "dual";
+        power-role = "dual";
+        try-power-role = "sink";
+        source-pdos = <PDO_FIXED(5000, 500, PDO_FIXED_USB_COMM)>;
+
+        port {
+            typec_role: endpoint {
+                remote-endpoint = <&usb_role_sw>;
+            };
+        };
+    };
+};
+
+&ssusb {
+    dr_mode = "otg";
+    usb-role-switch;
+    role-switch-default-mode = "peripheral";
+    // MTU3 applies the override only while the device controller runs.
+    mediatek,force-vbus;
+
+    port {
+        usb_role_sw: endpoint {
+            remote-endpoint = <&typec_role>;
+        };
+    };
+};
+
+&xhci0 { status = "okay"; };

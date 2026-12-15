@@ -1,0 +1,6 @@
+#!/bin/sh
+set -eu
+for driver in phy_mtk_mipi_dsi_drv mtk_mmsys pwm_mtk_disp pwm_bl panel_novatek_nt36532 mediatek_drm; do
+    modprobe "$driver"
+done
+modprobe --ignore-install novatek-nvt-spi

@@ -1,0 +1,16 @@
+// SPDX-License-Identifier: (GPL-2.0-only OR BSD-2-Clause)
+// Isolate MTKAIF/ADDA capture from the four external amplifiers.
+&afe {
+    status = "okay";
+    pinctrl-0 = <&aud_mtkaif_pins>;
+};
+
+&mt6368_codec { status = "okay"; };
+&mt6368_vaud18 { status = "okay"; };
+
+&sound {
+    status = "okay";
+    // The machine driver requires a routing entry, even with dummy playback.
+    audio-routing = "Speakers", "I2SOUT4";
+    /delete-node/ dai-link-0;
+};

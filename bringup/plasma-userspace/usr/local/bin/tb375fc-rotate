@@ -1,0 +1,7 @@
+#!/bin/sh
+set -eu
+case "${1:-}" in
+    normal|left|right|inverted) rotation=$1 ;;
+    *) printf 'Uso: %s normal|left|right|inverted\n' "$0" >&2; exit 2 ;;
+esac
+exec kscreen-doctor "output.DSI-1.rotation.$rotation"

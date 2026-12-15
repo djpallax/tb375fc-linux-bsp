@@ -1,0 +1,29 @@
+#!/bin/sh
+set -eu
+
+for attempt in $(seq 1 20); do
+    test -r /sys/class/power_supply/mm8013/temp && break
+    sleep 1
+done
+battery_temp=$(cat /sys/class/power_supply/mm8013/temp)
+if [ "$battery_temp" -lt 0 ] || [ "$battery_temp" -ge 450 ]; then
+    echo 'Battery temperature is outside the startup charging range' >&2
+    exit 1
+fi
+
+for zone in /sys/class/thermal/thermal_zone*; do
+    grep -qx usb-conn-thermal "$zone/type" || continue
+    connector_temp=$(cat "$zone/temp")
+    if [ "$connector_temp" -lt 0 ] || [ "$connector_temp" -ge 50000 ]; then
+        echo 'USB-C temperature is outside the startup charging range' >&2
+        exit 1
+    fi
+    modprobe nu2115_charger
+    test -d /sys/class/power_supply/upm6720-direct
+    modprobe mt6375_charger
+    grep -qx N /sys/module/mt6375_charger/parameters/direct_charge
+    modprobe tcpci_mt6375
+    exit
+done
+echo 'USB-C thermistor is unavailable' >&2
+exit 1

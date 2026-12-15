@@ -1,0 +1,5 @@
+// SPDX-License-Identifier: (GPL-2.0-only OR BSD-2-Clause)
+// Restore the Lenovo USB2 disconnect threshold for the hub comparison.
+&u2port0 {
+    mediatek,discth = <9>;
+};

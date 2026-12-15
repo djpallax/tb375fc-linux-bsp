@@ -1,0 +1,29 @@
+// SPDX-License-Identifier: GPL-2.0-only
+// Domain hierarchy from the buntOS TB375FC test device tree.
+#include <dt-bindings/clock/mediatek,mt6897-clock.h>
+#include <dt-bindings/power/mediatek,mt6897-power.h>
+
+&{/soc/syscon@1c001000/power-controller/power-domain@7} {
+	power-domain@c {
+		reg = <MT6897_POWER_DOMAIN_VDE0>;
+		clocks = <&topckgen CLK_TOP_VDEC>;
+		clock-names = "vde";
+		#address-cells = <1>;
+		#size-cells = <0>;
+		#power-domain-cells = <1>;
+
+		power-domain@d {
+			reg = <MT6897_POWER_DOMAIN_VDE1>;
+			clocks = <&topckgen CLK_TOP_VDEC>;
+			clock-names = "vde1";
+			#power-domain-cells = <0>;
+		};
+	};
+
+	power-domain@8 {
+		reg = <MT6897_POWER_DOMAIN_MM_PROC_DORMANT>;
+		clocks = <&topckgen CLK_TOP_MMUP>;
+		clock-names = "mmup";
+		#power-domain-cells = <0>;
+	};
+};

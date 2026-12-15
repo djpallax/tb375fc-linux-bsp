@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Diagnóstico de periféricos
+Icon=utilities-system-monitor
+Terminal=true
+Exec=/usr/local/bin/tb375fc-perifericos --pause

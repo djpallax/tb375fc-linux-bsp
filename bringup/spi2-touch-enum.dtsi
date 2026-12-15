@@ -1,0 +1,25 @@
+/* TB375FC: primera prueba del bus SPI2 */
+
+&spi2 {
+    status = "okay";
+
+    touchscreen@0 {
+        status = "disabled";
+    };
+};
+
+/* Registrar VDDIO sin habilitar todavía el touchscreen */
+&vddio_1v8 {
+    status = "okay";
+};
+
+/*
+ * TB375FC: enumerar NT36532 sin inicializarlo.
+ * El modulo permanece bloqueado hasta su carga manual.
+ */
+&spi2 {
+    touchscreen@0 {
+        /delete-property/ panel;
+        status = "okay";
+    };
+};

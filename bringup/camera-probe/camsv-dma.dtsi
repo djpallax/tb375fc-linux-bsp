@@ -1,0 +1,32 @@
+// SPDX-License-Identifier: (GPL-2.0-only OR BSD-2-Clause)
+&{/soc} {
+    camera_smi: smi@1a005000 {
+        compatible = "mediatek,mt6897-smi-sub-common";
+        reg = <0 0x1a005000 0 0x1000>;
+        mediatek,smi = <&smi_disp_common>;
+        power-domains = <&scpsys 17>;
+        clocks = <&camera_main_clk 7>;
+        clock-names = "apb";
+    };
+
+    camera_larb14: larb@1a002000 {
+        compatible = "mediatek,mt6897-smi-cam-larb";
+        reg = <0 0x1a002000 0 0x1000>;
+        mediatek,smi = <&camera_smi>;
+        mediatek,larb-id = <14>;
+        power-domains = <&scpsys 17>;
+        clocks = <&camera_main_clk 4>;
+        clock-names = "apb";
+    };
+
+    camera-dma-test {
+        compatible = "lenovo,tb375fc-camsv-dma-test";
+        iommus = <&disp_iommu 0x1c0>, <&disp_iommu 0x1c1>;
+    };
+};
+
+&smi_disp_common { status = "okay"; };
+&disp_iommu {
+    mediatek,larbs = <&camera_larb14>;
+    status = "okay";
+};

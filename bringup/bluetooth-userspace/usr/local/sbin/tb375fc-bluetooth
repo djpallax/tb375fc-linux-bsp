@@ -1,0 +1,33 @@
+#!/bin/sh
+set -eu
+if [ -d /sys/firmware/devicetree/base/soc/wifi@18000000 ]; then
+    for n in $(seq 1 20); do
+        test -d /sys/class/net/wlan0 && break
+        sleep 1
+    done
+fi
+modprobe btmtkbeif
+for n in 1 2 3 4 5 6 7 8 9 10; do
+    test -d /sys/class/bluetooth/hci0 && break
+    sleep 1
+done
+test -d /sys/class/bluetooth/hci0
+if btmgmt --index 0 info | grep -q 'current settings:'; then
+    exit 0
+fi
+umask 077
+mkdir -p /var/lib/tb375fc
+address=/var/lib/tb375fc/bluetooth-address
+if [ ! -s "$address" ]; then
+    suffix=$(od -An -N5 -tx1 /dev/urandom | xargs | tr ' ' ':')
+    printf '02:%s\n' "$suffix" > "$address"
+fi
+for n in 1 2 3 4 5; do
+    btmgmt --index 0 public-addr "$(cat "$address")" >/dev/null 2>&1 || :
+    if btmgmt --index 0 info | grep -q 'current settings:'; then
+        exit 0
+    fi
+    sleep 1
+done
+echo 'Bluetooth HCI did not accept its local address' >&2
+exit 1

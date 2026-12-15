@@ -1,0 +1,14 @@
+/* TB375FC: primera prueba del bus SPI2 */
+
+&spi2 {
+    status = "okay";
+
+    touchscreen@0 {
+        status = "disabled";
+    };
+};
+
+/* Registrar VDDIO sin habilitar todavía el touchscreen */
+&vddio_1v8 {
+    status = "okay";
+};

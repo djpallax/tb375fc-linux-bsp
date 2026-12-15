@@ -1,0 +1,53 @@
+#!/bin/sh
+set -eu
+
+# The Awinic module exports an I2C alias, but these devices emit OF modaliases.
+modprobe snd-soc-aw88395
+modprobe mt6897-mt6368
+for attempt in $(seq 1 12); do
+    test -d /proc/asound/TB375FC && break
+    sleep 1
+done
+test -d /proc/asound/TB375FC
+
+mixer() {
+    amixer -q -c TB375FC cset "name=$1" "$2"
+}
+
+mixer 'Speakers Switch' off
+mixer 'UL0_CH1 ADDA_UL_CH1' on
+mixer 'UL0_CH2 ADDA_UL_CH2' on
+mixer MISO0_MUX UL1_CH1
+mixer MISO1_MUX UL1_CH2
+mixer ADC_L_Mux 'Left Preamplifier'
+mixer ADC_R_Mux 'Right Preamplifier'
+mixer PGA_L_Mux AIN0
+mixer PGA_R_Mux AIN2
+mixer 'PGA1 Volume' 2
+mixer 'PGA2 Volume' 2
+
+calibration=/var/lib/tb375fc/audio/aw_cali.bin
+test -s "$calibration" || exit 0
+IFS=, read -r amp0 amp1 amp2 amp3 extra <<END
+$(cat "$calibration")
+END
+test -z "$extra"
+for resistance in "$amp0" "$amp1" "$amp2" "$amp3"; do
+    case "$resistance" in ''|*[!0-9]*) exit 1;; esac
+    test "$resistance" -gt 4000 && test "$resistance" -lt 15000 || exit 1
+done
+amp=0
+for resistance in "$amp0" "$amp1" "$amp2" "$amp3"; do
+    mixer "Amp$amp Calib" "$resistance"
+    mixer "Amp$amp PCM Playback Volume" 0
+    amp=$((amp + 1))
+done
+mixer 'I2SOUT4_CH1 DL0_CH1' on
+mixer 'I2SOUT4_CH1 DL0_CH2' off
+mixer 'I2SOUT4_CH2 DL0_CH1' off
+mixer 'I2SOUT4_CH2 DL0_CH2' on
+mixer 'I2SOUT4_CH3 DL0_CH1' on
+mixer 'I2SOUT4_CH3 DL0_CH2' off
+mixer 'I2SOUT4_CH4 DL0_CH1' off
+mixer 'I2SOUT4_CH4 DL0_CH2' on
+mixer 'Speakers Switch' on

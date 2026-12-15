@@ -1,0 +1,1 @@
+ACTION=="add", SUBSYSTEM=="typec", KERNEL=="port0-partner", TAG+="systemd", ENV{SYSTEMD_WANTS}+="tb375fc-hub-attach.service"

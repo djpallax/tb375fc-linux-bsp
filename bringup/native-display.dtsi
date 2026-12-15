@@ -1,0 +1,153 @@
+// SPDX-License-Identifier: (GPL-2.0-only OR BSD-2-Clause)
+// SPDX-FileCopyrightText: 2026 buntOS contributors
+// Preserve LK scanout until the MT6897 DSI pipeline takes over.
+
+/ {
+	panel_size: tb375fc-panel-size {
+		status = "disabled";
+		width-mm = <273>;
+		height-mm = <171>;
+	};
+};
+
+&framebuffer0 {
+	panel = <&panel_size>;
+	power-domains = <&scpsys MT6897_POWER_DOMAIN_DIS0_SHUTDOWN>,
+			<&scpsys MT6897_POWER_DOMAIN_DIS1_SHUTDOWN>,
+			<&scpsys MT6897_POWER_DOMAIN_OVL0_SHUTDOWN>,
+			<&scpsys MT6897_POWER_DOMAIN_OVL1_SHUTDOWN>;
+};
+
+&spm { status = "okay"; };
+
+&scpsys {
+	power-domain@MT6897_POWER_DOMAIN_MM_INFRA {
+		reg = <MT6897_POWER_DOMAIN_MM_INFRA>;
+		clocks = <&topckgen CLK_TOP_MMINFRA>;
+		clock-names = "mm_infra";
+		#address-cells = <1>;
+		#size-cells = <0>;
+		#power-domain-cells = <1>;
+
+		power-domain@MT6897_POWER_DOMAIN_DIS0_SHUTDOWN {
+			reg = <MT6897_POWER_DOMAIN_DIS0_SHUTDOWN>;
+			clocks = <&topckgen CLK_TOP_DISP0>;
+			clock-names = "disp";
+			#address-cells = <1>;
+			#size-cells = <0>;
+			#power-domain-cells = <1>;
+
+			power-domain@MT6897_POWER_DOMAIN_OVL0_SHUTDOWN {
+				reg = <MT6897_POWER_DOMAIN_OVL0_SHUTDOWN>;
+				clocks = <&topckgen CLK_TOP_OVL0>;
+				clock-names = "ovl";
+				#power-domain-cells = <0>;
+			};
+		};
+
+		power-domain@MT6897_POWER_DOMAIN_DIS1_SHUTDOWN {
+			reg = <MT6897_POWER_DOMAIN_DIS1_SHUTDOWN>;
+			clocks = <&topckgen CLK_TOP_DISP1>;
+			clock-names = "disp1";
+			#address-cells = <1>;
+			#size-cells = <0>;
+			#power-domain-cells = <1>;
+
+			power-domain@MT6897_POWER_DOMAIN_OVL1_SHUTDOWN {
+				reg = <MT6897_POWER_DOMAIN_OVL1_SHUTDOWN>;
+				clocks = <&topckgen CLK_TOP_OVL1>;
+				clock-names = "ovl1";
+				#power-domain-cells = <0>;
+			};
+		};
+	};
+};
+
+&mminfra {
+	status = "okay";
+};
+
+&dispsys0 {
+	status = "okay";
+};
+
+&dispsys1 {
+	status = "okay";
+};
+
+&ovlsys0 {
+	status = "okay";
+};
+
+&ovlsys1 {
+	status = "okay";
+};
+
+&mipi_tx0 {
+	status = "okay";
+};
+
+&mipi_tx1 {
+	status = "okay";
+};
+
+&disp_mutex0 {
+	status = "okay";
+};
+
+&disp_mutex1 {
+	status = "okay";
+};
+
+&ovl_mutex0 {
+	status = "okay";
+};
+
+&ovl_mutex1 {
+	status = "okay";
+};
+
+&dsc0 {
+	status = "okay";
+};
+
+&dsc1 {
+	status = "okay";
+};
+
+&ovl_2l0 {
+	status = "okay";
+};
+
+&ovl_2l1 {
+	status = "okay";
+};
+
+&dsi0 {
+	status = "okay";
+};
+
+&dsi1 {
+	status = "okay";
+};
+
+&panel0 {
+	status = "okay";
+};
+
+&lcd_avdd {
+	status = "okay";
+};
+
+&lcd_avee {
+	status = "okay";
+};
+
+&disp_pwm0 { status = "okay"; };
+&backlight { status = "okay"; };
+
+&spi2 {
+    touchscreen@0 {
+        panel = <&panel0>;
+    };
+};

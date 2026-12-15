@@ -1,0 +1,16 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-only
+set -eu
+
+configured() {
+    controller=$(cat /sys/kernel/config/usb_gadget/tb375fc/UDC 2>/dev/null) || return 1
+    test -n "$controller" && grep -qx configured "/sys/class/udc/$controller/state"
+}
+
+if [ "${1:-}" = --configured ]; then
+    configured
+elif configured; then
+    systemctl --no-block start serial-getty@ttyGS0.service
+else
+    systemctl --no-block stop serial-getty@ttyGS0.service
+fi

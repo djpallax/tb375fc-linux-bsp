@@ -1,0 +1,9 @@
+// SPDX-License-Identifier: (GPL-2.0-only OR BSD-2-Clause)
+// Register the provider. Consumers must power CAM_MAIN before using its gates.
+&{/soc} {
+    camera_main_clk: clock-controller@1a000000 {
+        compatible = "mediatek,mt6897-camsys-main", "syscon";
+        reg = <0 0x1a000000 0 0x1000>;
+        #clock-cells = <1>;
+    };
+};

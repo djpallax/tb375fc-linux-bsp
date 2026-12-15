@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+set -eu
+
+# The bootloader display can glitch if the video IOMMUs bind before KMS
+# has enabled the internal panel.
+for ((attempt = 0; attempt < 60; attempt++)); do
+    if grep -qsx enabled /sys/class/drm/card*-DSI-*/enabled; then
+        break
+    fi
+    sleep 1
+done
+if (( attempt == 60 )); then
+    echo "DSI panel was never enabled" >&2
+    exit 1
+fi
+sleep 1
+
+modprobe mtk-dvfsrc
+modprobe tb375fc-video-overlay
+modprobe mt6897-vcp
+modprobe mt6897-vdec
+for ((attempt = 0; attempt < 50; attempt++)); do
+    if grep -qsx mt6897-vdec /sys/class/video4linux/video*/name; then
+        exit 0
+    fi
+    sleep 0.1
+done
+echo "MT6897 video decoder did not register" >&2
+exit 1

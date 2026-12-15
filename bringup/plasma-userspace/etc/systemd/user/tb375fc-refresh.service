@@ -1,0 +1,13 @@
+[Unit]
+Description=Lower the TB375FC panel refresh rate while Plasma is idle
+After=plasma-kwin_wayland.service
+PartOf=graphical-session.target
+ConditionEnvironment=XDG_SESSION_TYPE=wayland
+
+[Service]
+ExecStart=/usr/local/bin/tb375fc-refresh
+Restart=on-failure
+TimeoutStopSec=10
+
+[Install]
+WantedBy=plasma-workspace-wayland.target

@@ -1,0 +1,11 @@
+// SPDX-License-Identifier: (GPL-2.0-only OR BSD-2-Clause)
+// LK B already reserves this GPUEB interval through the generated board DT.
+&gpueb_mbox { status = "okay"; };
+
+&gpueb {
+    gpueb_mem_addr = /bits/ 64 <0x7fe70000>;
+    gpueb_mem_size = /bits/ 64 <0x180000>;
+    status = "okay";
+};
+
+&gpu { status = "okay"; };

@@ -1,0 +1,17 @@
+// SPDX-License-Identifier: (GPL-2.0-only OR BSD-2-Clause)
+// Append after camsys-power.dtsi. This profile reads CAMSV0 with DMA idle.
+&{/soc/camera-power-test@11c80000} {
+    reg = <0 0x11c80000 0 0x30000>,
+          <0 0x1a100000 0 0x1000>,
+          <0 0x1a110000 0 0x1000>;
+    reg-names = "ana-rx", "camsv-core", "camsv-wdma";
+    clocks = <&camera_main_clk 0>, <&camera_main_clk 1>, <&camera_main_clk 2>,
+             <&topckgen 33>, <&topckgen 34>, <&topckgen 35>,
+             <&topckgen 36>, <&topckgen 37>, <&topckgen 38>, <&topckgen 81>,
+             <&camera_main_clk 4>, <&camera_main_clk 11>, <&camera_main_clk 12>,
+             <&vlpckgen 15>;
+    clock-names = "cam", "camtg", "seninf", "top-seninf", "top-seninf1",
+                  "top-seninf2", "top-seninf3", "top-seninf4",
+                  "top-seninf5", "top-camtm", "larb14", "camsv-top",
+                  "camsv-a", "vlp-camtg";
+};

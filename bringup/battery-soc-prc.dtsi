@@ -1,0 +1,5 @@
+// SPDX-License-Identifier: (GPL-2.0-only OR BSD-2-Clause)
+// Match LineageOS by reporting the gauge's unscaled state of charge.
+&fuel_gauge {
+    mitsumi,charged-soc-percent = <100>;
+};

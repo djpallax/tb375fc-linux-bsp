@@ -1,0 +1,13 @@
+[Unit]
+Description=Initialize the TB375FC video decoder after the display
+After=display-manager.service
+ConditionPathExists=/sys/firmware/devicetree/base/soc/syscon@1c001000/power-controller/power-domain@7/power-domain@c/power-domain@d
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/tb375fc-video-up
+TimeoutStartSec=80
+RemainAfterExit=yes
+
+[Install]
+WantedBy=graphical.target

@@ -1,0 +1,13 @@
+[Unit]
+Description=Initialize TB375FC USB-PD charging
+After=systemd-udev-trigger.service
+ConditionPathExists=/sys/firmware/devicetree/base/soc/i2c@11f01000/pmic@34/tcpc
+
+[Service]
+Type=oneshot
+ExecCondition=/bin/sh -c 'test "$(tr -d "\\000" </sys/firmware/devicetree/base/soc/i2c@11f01000/pmic@34/tcpc/status)" = okay'
+ExecStart=/usr/local/sbin/tb375fc-charging
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

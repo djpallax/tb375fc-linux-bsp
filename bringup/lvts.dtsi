@@ -1,0 +1,7 @@
+// SPDX-License-Identifier: (GPL-2.0-only OR BSD-2-Clause)
+// CPU and SoC thermal monitors use the per-unit LK devinfo property.
+&efuse { status = "okay"; };
+&lvts_ap { status = "okay"; };
+&lvts_mcu { status = "okay"; };
+&lvts_apu { status = "okay"; };
+&lvts_gpu { status = "okay"; };

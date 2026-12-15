@@ -1,0 +1,61 @@
+#!/usr/bin/env bash
+set -eu
+
+state_dir=$(mktemp -d "${XDG_RUNTIME_DIR:?}/tb375fc-refresh.XXXXXX")
+export TB375FC_REFRESH_IDLE="$state_dir/idle"
+export TB375FC_REFRESH_EVENTS="$state_dir/events"
+mkfifo "$TB375FC_REFRESH_EVENTS"
+exec {events_fd}<>"$TB375FC_REFRESH_EVENTS"
+
+swayidle -w -C /dev/null \
+    timeout 2 'touch "$TB375FC_REFRESH_IDLE"; echo idle > "$TB375FC_REFRESH_EVENTS"' \
+    resume 'rm -f -- "$TB375FC_REFRESH_IDLE"; echo active > "$TB375FC_REFRESH_EVENTS"' &
+idle_pid=$!
+stdbuf -oL dbus-monitor --session --profile \
+    "type='signal',interface='org.freedesktop.DBus.Properties',member='PropertiesChanged',arg0='org.mpris.MediaPlayer2.Player'" \
+    "type='signal',interface='org.freedesktop.DBus',member='NameOwnerChanged',arg0namespace='org.mpris.MediaPlayer2'" \
+    >"$TB375FC_REFRESH_EVENTS" &
+monitor_pid=$!
+cleanup() {
+    kill "$idle_pid" "$monitor_pid" 2>/dev/null || :
+    wait "$idle_pid" "$monitor_pid" 2>/dev/null || :
+    rm -f -- "$TB375FC_REFRESH_IDLE" "$TB375FC_REFRESH_EVENTS"
+    rmdir "$state_dir"
+}
+trap cleanup EXIT
+trap 'exit 0' TERM INT
+
+media_is_playing() {
+    local player
+    while read -r player; do
+        case "$player" in
+            org.mpris.MediaPlayer2.firefox*|org.mpris.MediaPlayer2.chromium*|\
+            org.mpris.MediaPlayer2.mpv*|org.mpris.MediaPlayer2.vlc*)
+                if [[ $(busctl --user get-property "$player" /org/mpris/MediaPlayer2 \
+                    org.mpris.MediaPlayer2.Player PlaybackStatus 2>/dev/null) == 's "Playing"' ]]; then
+                    return 0
+                fi
+                ;;
+        esac
+    done < <(busctl --user --no-legend --no-pager list |
+        awk '/^org\.mpris\.MediaPlayer2\./ {print $1}')
+    return 1
+}
+
+applied=
+while kill -0 "$idle_pid" "$monitor_pid" 2>/dev/null; do
+    if media_is_playing; then
+        rate=60
+    elif [[ -e "$TB375FC_REFRESH_IDLE" ]]; then
+        rate=30
+    else
+        rate=120
+    fi
+
+    if [[ $rate != "$applied" ]] &&
+        timeout 8 kscreen-doctor "output.DSI-1.mode.2944x1840@$rate"; then
+        applied=$rate
+    fi
+    read -r -t 30 -u "$events_fd" event || :
+done
+exit 1

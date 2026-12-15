@@ -1,0 +1,26 @@
+// SPDX-License-Identifier: (GPL-2.0-only OR BSD-2-Clause)
+// Fixed USB-PD sink contracts. The direct-charge module parameter stays off.
+&imp_iic_wrap_n { status = "okay"; };
+&imp_iic_wrap_en { status = "okay"; };
+&i2c5 { status = "okay"; };
+&i2c10 { status = "okay"; };
+&battery { status = "okay"; };
+&mt6363_adc { status = "okay"; };
+&usb_conn_ntc { status = "okay"; };
+&charge_pump_65 { status = "okay"; };
+
+&mt6375 {
+    status = "okay";
+    interrupt-parent = <&pio>;
+    interrupts = <7 IRQ_TYPE_LEVEL_LOW>;
+
+    charger {
+        monitored-battery = <&battery>;
+        mediatek,fuel-gauge = <&fuel_gauge>;
+        mediatek,usb-port = <&mt6375_tcpc>;
+        mediatek,connector-thermal-zone = "usb-conn-thermal";
+        mediatek,vbus-protect-gpios = <&pio 179 GPIO_ACTIVE_HIGH>;
+    };
+};
+
+&mt6375_tcpc { status = "okay"; };

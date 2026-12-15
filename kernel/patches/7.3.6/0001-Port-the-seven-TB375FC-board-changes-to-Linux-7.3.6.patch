@@ -3,7 +3,7 @@ From: TB375FC contributors <tb375fc@users.noreply.github.com>
 Date: Tue, 15 Dec 2026 00:13:27 -0300
 Subject: [PATCH] Port the seven TB375FC board changes to Linux 7.3.6
 
-Based on buntOS 99dad9201fcf94bba0e5c2d78266f0c936db6d05. Per-patch attribution in main:provenance/.
+Based on buntOS 99dad9201fcf94bba0e5c2d78266f0c936db6d05. Per-patch attribution in https://github.com/djpallax/tb375fc-linux-bsp/tree/main/provenance/.
 
 diff --git a/Documentation/devicetree/bindings/arm/mediatek/mediatek,mmsys.yaml b/Documentation/devicetree/bindings/arm/mediatek/mediatek,mmsys.yaml
 index 3f4262e93..da03c4e4b 100644

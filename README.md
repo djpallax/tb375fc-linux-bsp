@@ -7,9 +7,19 @@ Other SKUs, firmware memory layouts and storage geometries need independent vali
 
 [Español](README.es.md) · [Build](docs/BUILD.md) · [Camera handoff](docs/research/CAMERA.md) · [Hardware notes](bringup/PERIFERICOS.md) · [Licenses](THIRD_PARTY.md)
 
+## Set up a workspace
+
+[Workspace guide](docs/WORKSPACE.md) · [Guía en español](docs/WORKSPACE.md#entorno-de-trabajo)
+
+```sh
+git clone https://github.com/djpallax/tb375fc-linux-bsp.git
+cd tb375fc-linux-bsp
+scripts/workspace.sh 7.3.6
+```
+
 ## Choose a starting point
 
-- **Full source** — branches `linux-7.3.6-tb375fc` and `linux-7.3.5-tb375fc` contain complete patched kernel trees. Each descends from a clean archive snapshot. The public history was reconstructed from the lab trees. The exact tarball and Git tree hashes are in [sources.tsv](kernel/sources.tsv).
+- **Full source** — [linux-tb375fc](https://github.com/djpallax/linux-tb375fc) carries [tb375fc-7.3.6](https://github.com/djpallax/linux-tb375fc/tree/tb375fc-7.3.6) and [tb375fc-7.3.5](https://github.com/djpallax/linux-tb375fc/tree/tb375fc-7.3.5) based on the corresponding Linux stable tags. The board commits were reconstructed from the lab trees. The exact tarball and Git tree hashes are in [sources.tsv](kernel/sources.tsv).
 - **Another distribution** — start with [configs](configs), [patches](kernel/patches), the [ordered profile](profiles/prc-12g.list) and the per-device services under [bringup](bringup). The lab paths are preserved to keep scripts and cross-references usable. [rootfs](rootfs) contains the Arch-specific A/B and USB console integration.
 - **Camera development** — the [probes](bringup/camera-probe), [earlier implementations](experiments/camera) and [lab journal](bringup/CAMARA.md) are separate from the default profile. Start with the [latest findings](docs/research/CAMERA.md).
 - **Boot manager** — optional [EFI handoff patch](kernel/tb375fc-efi-kernel.patch) and [lab notes](docs/history/UEFI.md). The [UEFI and GRUB project](https://github.com/djpallax/tb375fc-boot-manager) has its own revision history.

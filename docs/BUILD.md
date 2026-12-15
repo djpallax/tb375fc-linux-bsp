@@ -16,7 +16,7 @@ scripts/prepare-kernel.sh 7.3.6 build/linux
 tests/profile.sh build/linux
 ```
 
-Alternatively clone the full matching kernel branch separately. The patches
+Alternatively use [the workspace helper](WORKSPACE.md) to clone the matching kernel branch into build/linux. The patches
 are already applied there. The optional EFI patch is outside the series and
 should only be applied for the corresponding EFI boot path.
 

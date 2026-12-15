@@ -5,7 +5,7 @@ Subject: [PATCH] arm64: adapt buntOS TB375FC board support to Linux 7.3.5
 
 Adapted from buntOS contributors and upstream authors.
 https://github.com/blackmallangcow/buntos-TB375FC/tree/99dad9201fcf94bba0e5c2d78266f0c936db6d05/kernel/tb375fc
-See main:provenance/ for per-patch credits and license exceptions.
+See https://github.com/djpallax/tb375fc-linux-bsp/tree/main/provenance/ for per-patch credits and license exceptions.
 
 diff --git a/Documentation/devicetree/bindings/arm/mediatek/mediatek,mmsys.yaml b/Documentation/devicetree/bindings/arm/mediatek/mediatek,mmsys.yaml
 index 3f4262e93..da03c4e4b 100644

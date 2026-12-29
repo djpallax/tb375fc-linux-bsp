@@ -30,7 +30,7 @@ scripts/workspace.sh 7.3.6
 |---|---|---|
 | Boot and storage | Native ARM64 boot from UFS, 8 CPUs, ext4, internal microSD and exFAT reads | Other capacities, UHS |
 | Graphics and input | 2944 × 1840 dual DSI, brightness, ten contacts, Mali Panthor, KWin, volume keys, pogo keyboard and touchpad | Resume and long-term stability |
-| Wireless | MT7921 SoC association, SSH, Bluetooth discovery and keyboard | Wi-Fi stalls, Bluetooth profiles |
+| Wireless | MT7921 SoC association, SSH, Bluetooth discovery and keyboard | Wi-Fi long-term stability, Bluetooth profiles |
 | Audio | Four AW88394 amplifiers, stereo capture | Physical microphone mapping |
 | Power | MM8013 gauge, RTC, LVTS, direct 9 V/2 A PD negotiation | Deep suspend, charging transitions via hub |
 | USB-C | External display, Ethernet, storage and reader | [Hub reconnect and xHCI issues](bringup/HUB-USB-C.md) |

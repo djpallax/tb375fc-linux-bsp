@@ -628,6 +628,30 @@ de hardware o timeout en ese arranque. Sí hubo una desasociación
 local y una reconexión a otro BSSID unos 37 segundos después.
 NetworkManager registró `no-secrets` durante la reactivación.
 Ese episodio es distinto de los reinicios TX del arranque anterior.
+
+#### Causa de los `TX stalled` y corrección
+
+El 29 de diciembre de 2026 se leyeron los contadores del planificador
+DMASHDL (`0x7c026140` y `0x7c026180`) por debugfs. Cada trama EAPOL,
+que va por la cola de voz, sumaba una página al grupo 0 y la restaba
+del grupo 2. El driver usa un solo anillo de datos y todo se cobra al
+grupo 0, pero la tabla del fabricante devuelve las colas de voz al
+grupo 2. El tope del grupo 0 es de 512 páginas. En los tres últimos
+cortes registrados, los tokens pendientes coincidían con los
+descriptores que el WFDMA todavía no había leído.
+
+El parche `0004` de la serie 7.3.6 asigna todas las colas al grupo 0.
+El mismo cambio escrito a mano en `0x7c026060` a `0x7c02606c` detuvo la
+pérdida antes de compilar. Con el módulo nuevo se enviaron 2000 tramas
+CS7 (50 sin respuesta), 1500 tramas de 1400 bytes en otras colas (una
+sin respuesta) y 18 segundos de TCP en ambos sentidos. El contador
+volvió a cero y no hubo `TX stalled`. Tras un reinicio del chip por
+debugfs la red volvió en unos 18 segundos. Falta observar la
+estabilidad durante horas. La serie 7.3.5 conserva la tabla anterior.
+
+Los rechazos con estado 1 y 15 en la red de prueba eran otro problema:
+la clave guardada en Arch era incorrecta. Al cargarla de nuevo, la
+tablet se asoció.
 Los seis hashes de B volvieron a pasar. La
 [guía para continuar](../docs/history/BUILD.md) documenta fuentes,
 compilación, grabación y el punto de partida de cámara.

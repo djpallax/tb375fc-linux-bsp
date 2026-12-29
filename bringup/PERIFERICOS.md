@@ -677,3 +677,23 @@ tablet se asoció.
 Los seis hashes de B volvieron a pasar. La
 [guía para continuar](../docs/history/BUILD.md) documenta fuentes,
 compilación, grabación y el punto de partida de cámara.
+
+## Arranque del SCP en Arch, 29 de diciembre de 2026
+
+Con las reservas del slot A en el DTB, el SCP arranca desde Linux. El
+módulo de diagnóstico `bringup/scp-probe` lee el estado con `start=0` y
+libera el núcleo con `start=1`. No debe cargarse de forma automática.
+
+| Observación | Resultado |
+|---|---|
+| Antes de liberarlo | Estado, PC y registros generales en cero |
+| Reloj `CLK_VLP_SCP` | 26 MHz |
+| SMC `0xc2000232(1, 1)` y `0xc2000528(3, 0)` | Ambas devuelven 0 |
+| Buzón 1 a los 1,2 s | Pin 25, READY, con `0x200000`; pin 22, registro |
+| Medio minuto después | El núcleo sigue activo, sin watchdog |
+
+El PC también vale cero cuando el núcleo duerme, con estado `0xf`. Para
+saber si ya fue liberado hay que leer el registro general 1, que pasa a
+valer `0x8f000000`. El módulo de diagnóstico usa el PC, así que solo es
+fiable en el primer arranque. No se probó la suspensión con el SCP activo
+ni volver a ponerlo en reset.

@@ -697,3 +697,35 @@ saber si ya fue liberado hay que leer el registro general 1, que pasa a
 valer `0x8f000000`. El módulo de diagnóstico usa el PC, así que solo es
 fiable en el primer arranque. No se probó la suspensión con el SCP activo
 ni volver a ponerlo en reset.
+
+### Acelerómetro, giroscopio y luz por IIO
+
+`bringup/scp-sensors` contiene el controlador del SCP y un módulo que
+agrega su nodo al árbol en ejecución. El servicio de
+`bringup/sensors-userspace` carga ambos. Se compilan como módulos
+externos contra el kernel instalado, igual que `video-overlay`.
+
+El controlador libera el núcleo, espera READY, saluda al centro de
+sensores, le indica las seis zonas de memoria compartida y pide la lista.
+Respondieron 19 sensores. Tres se exponen por IIO:
+
+| Sensor | Medición |
+|---|---|
+| `icm4n607_acc` | 9,89 m/s² en Z con la tablet acostada boca arriba |
+| `icm4n607_gyro` | Entrega muestras; no se comparó con una referencia |
+| `tcs37013_als` | Cambia con la luz; no se comparó con un luxómetro |
+
+`iio-sensor-proxy` 3.9 los detecta sin configuración. En posición
+horizontal normal la gravedad cae sobre X, por lo que el nodo lleva una
+`mount-matrix` de 90 grados. Con ella coincidieron la orientación
+detectada y la rotación de Plasma en las cuatro posiciones.
+
+Cada sensor se enciende con la primera lectura y se apaga a los cinco
+segundos sin lecturas. El controlador nunca apaga el SCP: su descarga lo
+deja en marcha y la recarga lo reconoce. READY del centro de sensores
+llega una sola vez por arranque del SCP.
+
+En estas pruebas el módulo de diagnóstico había liberado el SCP. Falta
+comprobar que este controlador lo inicie desde cero, y la suspensión. El
+servicio deja una marca en `/var/lib/tb375fc/sensors-starting` mientras
+arranca; si el equipo se cuelga ahí, el siguiente arranque lo omite.

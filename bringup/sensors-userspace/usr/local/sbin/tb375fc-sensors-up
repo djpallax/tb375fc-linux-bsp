@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+set -eu
+
+# The mark survives only if the machine went down while the coprocessor
+# started. Then leave it alone, so that the next boot works.
+mark=/var/lib/tb375fc/sensors-starting
+if [[ -e $mark ]]; then
+    echo "The last start did not finish. Remove $mark to try again." >&2
+    exit 1
+fi
+mkdir -p "${mark%/*}"
+: > "$mark"
+sync "$mark" "${mark%/*}"
+
+modprobe tb375fc-scp-overlay
+modprobe mt6897-scp-sensors
+for ((attempt = 0; attempt < 150; attempt++)); do
+    if grep -qs _acc /sys/bus/iio/devices/*/name; then
+        break
+    fi
+    sleep 0.1
+done
+rm -f "$mark"
+if (( attempt == 150 )); then
+    echo "The accelerometer did not register" >&2
+    exit 1
+fi

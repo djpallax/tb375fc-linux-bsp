@@ -1,0 +1,13 @@
+[Unit]
+Description=Start the TB375FC sensor coprocessor
+After=display-manager.service tb375fc-video.service
+ConditionPathExists=/sys/firmware/devicetree/base/soc/clock-controller@1c013000
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/tb375fc-sensors-up
+TimeoutStartSec=60
+RemainAfterExit=yes
+
+[Install]
+WantedBy=graphical.target

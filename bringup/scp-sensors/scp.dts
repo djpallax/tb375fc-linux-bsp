@@ -1,0 +1,23 @@
+// SPDX-License-Identifier: GPL-2.0-only
+/dts-v1/;
+/plugin/;
+
+&{/soc} {
+	scp@1c400000 {
+		compatible = "mediatek,mt6897-scp-sensors";
+		reg = <0 0x1cb24000 0 0x1000>,
+		      <0 0x1cb30000 0 0x1000>,
+		      <0 0x1cbfc000 0 0x110>,
+		      <0 0x10001b14 0 0x8>,
+		      <0 0x8f000000 0 0x898000>;
+		reg-names = "cfg", "core0", "mbox1", "awake", "shared";
+		interrupts = <0 0x2c9 4 0>, <0 0x2cc 4 0>;
+		interrupt-names = "wdt", "mbox1";
+		/* The phandle of clock-controller@1c013000; the loader fills it in */
+		clocks = <0xffffffff 0>;
+		/* Measured: held in landscape, gravity lies on the X axis of the chip */
+		mount-matrix = "0", "1", "0",
+			       "-1", "0", "0",
+			       "0", "0", "1";
+	};
+};

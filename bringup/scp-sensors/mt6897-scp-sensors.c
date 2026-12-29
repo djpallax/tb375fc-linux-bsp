@@ -64,6 +64,7 @@
 
 #define SCP_READY_MS		3000
 #define SCP_SEND_US		100000
+#define SCP_AWAKE_US		1000000	/* right after its start it takes long */
 #define SCP_ACK_MS		100
 #define SCP_HUB_READY_MS	5000
 #define SCP_IDLE_MS		5000
@@ -273,7 +274,7 @@ static int scp_awake(struct scp *scp, u32 request)
 
 	writel(SCP_AWAKE_KEY | request, scp->awake + SCP_AWAKE_SET);
 	ret = readl_poll_timeout(scp->awake + SCP_AWAKE_SET, value, !(value & request),
-				 10, 20000);
+				 10, SCP_AWAKE_US);
 	writel(SCP_AWAKE_KEY | request, scp->awake + SCP_AWAKE_CLR);
 	if (ret)
 		dev_err_ratelimited(scp->dev, "wake request %#x not taken: %#x, pc %#x\n",

@@ -1,0 +1,2 @@
+# SPDX-License-Identifier: GPL-2.0-only
+SUBSYSTEM=="dma_heap", GROUP="video", MODE="0660", TAG+="uaccess"

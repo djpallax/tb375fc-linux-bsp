@@ -1,0 +1,56 @@
+// SPDX-License-Identifier: GPL-2.0-only
+/dts-v1/;
+/plugin/;
+
+&{/soc} {
+	camera@1a100000 {
+		compatible = "lenovo,tb375fc-camera";
+		reg = <0 0x11c80000 0 0x30000>,
+		      <0 0x1a00e000 0 0x18000>,
+		      <0 0x1a002000 0 0x1000>,
+		      <0 0x1a100000 0 0x1000>,
+		      <0 0x1a110000 0 0x1000>,
+		      <0 0x1a120000 0 0x1000>,
+		      <0 0x1a108000 0 0x1000>,
+		      <0 0x1a118000 0 0x1000>;
+		reg-names = "ana-rx", "seninf", "larb14", "sv", "sv-dma",
+			    "sv-cq", "sv-inner", "sv-inner-dma";
+		/* Frame done, error, start of frame */
+		interrupts = <0 0x207 4 0>, <0 0x208 4 0>, <0 0x209 4 0>;
+		power-domains = <&scpsys 7>, <&camera_scpsys 17>, <&camera_scpsys 30>;
+		power-domain-names = "mm-infra", "cam-main", "csi-rx";
+		/* The first two are the sensors', switched on their own */
+		clocks = <&topckgen 14>, <&topckgen 16>,
+			 <&camera_main_clk 0>, <&camera_main_clk 1>, <&camera_main_clk 2>,
+			 <&topckgen 33>, <&topckgen 34>, <&topckgen 35>,
+			 <&topckgen 36>, <&topckgen 37>, <&topckgen 38>, <&topckgen 81>,
+			 <&camera_main_clk 4>, <&camera_main_clk 11>, <&camera_main_clk 12>,
+			 <&vlpckgen 15>;
+		clock-names = "mclk-rear", "mclk-front", "cam", "camtg", "seninf", "top-seninf",
+			      "top-seninf1", "top-seninf2", "top-seninf3",
+			      "top-seninf4", "top-seninf5", "top-camtm",
+			      "larb14", "camsv-top", "camsv-a", "vlp-camtg";
+		/* Rear first, then front. The analog supply is shared */
+		i2c-bus = <&i2c4>, <&i2c9>;
+		reset-gpios = <&pio 116 1>, <&pio 118 1>;
+		analog-enable-gpios = <&pio 36 0>;
+		core-enable-gpios = <&pio 38 0>, <&pio 37 0>;
+		dovdd-supply = <&camera_dovdd>;
+		afvdd-supply = <&camera_afvdd>;
+		pinctrl-names = "rear-active", "rear-idle", "front-active", "front-idle";
+		pinctrl-0 = <&camera_rear_clock>;
+		pinctrl-1 = <&camera_rear_idle>;
+		pinctrl-2 = <&camera_front_clock>;
+		pinctrl-3 = <&camera_front_idle>;
+
+		rear {
+			orientation = <1>;
+			rotation = <0>;
+		};
+
+		front {
+			orientation = <0>;
+			rotation = <0>;
+		};
+	};
+};

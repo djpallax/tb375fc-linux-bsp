@@ -927,3 +927,44 @@ Con poca luz las dos llegaron a la exposición máxima del modo, con
 ganancia 13,5x la frontal y 15,5x la trasera. Para más luz sin más
 ruido habría que alargar el cuadro. Falta el balance de blancos fijo
 por cámara y la corrección de sombreado del lente.
+
+## Video, enfoque y aplicaciones (29 de diciembre de 2026)
+
+[camera-v4l2](camera-v4l2/tb375fc-camera.c) reemplaza al módulo de una
+sola toma: un nodo de video y un subdispositivo por sensor. Con
+libcamera 0.7.2 y su ISP por software, Plasma Camera reconoce las dos
+cámaras y muestra la trasera a 30 cuadros por segundo.
+
+| Cámara | Modo por defecto | Tamaño completo (`full_size=Y`) |
+| --- | --- | --- |
+| Trasera | 2104x1560, 30 fps | 4208x3120, unos 14 fps en Plasma Camera |
+| Frontal | 1632x1224, 30 fps | 3264x2448, sin probar |
+
+- **Buffers.** La dirección escrita durante un cuadro vale desde el
+  siguiente. Son contiguos, con caché (sin ella, medir cada imagen
+  llevaba 212 ms en vez de 1,2) y se mapean en el IOMMU de MDP con
+  IOVA igual a la dirección física.
+- **Formato.** Con el bit 4 de `FORMAT` CAMSV escribe los 8 bits altos
+  de cada píxel, no 16 bits como sugiere el nombre `UNPACK_MODE`.
+- **Modo de la mitad.** Trasera: registros de `ov13b10` de Linux con
+  0x3813=4, para que el primer píxel siga siendo azul. Frontal: tabla
+  de vista previa del fabricante.
+- **Enfoque.** Solo la trasera tiene motor (GT9772B, 0x0c en i2c4,
+  posición de 0 a 1023 en el registro 3). La frontal es de foco fijo.
+  libcamera por software no enfoca, así que el driver busca el máximo
+  contraste al empezar y cuando cambia la escena. El lente se mueve en
+  pasos de 50 y vuelve a 0 al cerrar, porque los saltos se oyen.
+- **Suspensión.** Con la cámara en uso, el driver la rechaza.
+
+Instalación en la tablet:
+
+| Archivo | Destino |
+| --- | --- |
+| `tb375fc-camera.ko` | `/lib/modules/<versión>/extra/` y `depmod -a` |
+| `configuration.yaml` | `/etc/libcamera/` |
+| `tb375fc-camera.conf` | `/etc/modules-load.d/` |
+| `70-tb375fc-camera.rules` | `/etc/udev/rules.d/` |
+
+Falta: datos de color y de ruido por sensor para libcamera, exposición
+más larga con poca luz, los 10 bits por píxel y PipeWire para el
+navegador (paquete `pipewire-libcamera`).

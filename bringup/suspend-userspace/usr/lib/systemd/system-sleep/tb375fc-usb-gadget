@@ -1,0 +1,23 @@
+#!/bin/sh
+# While the gadget is bound, mtu3 pulls D+ down for the sleep and then waits
+# for a state its controller only reaches with D+ up, so the sleep is refused
+# ("ip sleep failed"). Unbind the gadget before the sleep and bind it after.
+state=/run/tb375fc-usb-gadget.udc
+udc=/sys/kernel/config/usb_gadget/tb375fc/UDC
+
+case "$1" in
+pre)
+	rm -f "$state"
+	[ -s "$udc" ] || exit 0
+	name=$(cat "$udc")
+	[ -n "$name" ] || exit 0
+	echo "$name" > "$state"
+	echo "" > "$udc"
+	sleep 1
+	;;
+post)
+	[ -s "$state" ] || exit 0
+	[ -n "$(cat "$udc")" ] || cat "$state" > "$udc"
+	rm -f "$state"
+	;;
+esac

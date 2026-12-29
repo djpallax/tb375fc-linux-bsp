@@ -303,7 +303,31 @@ y `cluster-off-l` en CPU0, con 28.006 y 308.441 rechazos, respectivamente.
 MCUPM tiene driver asociado. El siguiente diagnóstico es verificar el
 estado que reporta su firmware y el retorno PSCI en esta variante PRC.
 El kernel expone `s2idle` y `iw phy phy0 wowlan show` devolvió
-EOPNOTSUPP. La retención de enlaces durante suspensión queda por probar.
+EOPNOTSUPP. Durante la suspensión el enlace se corta; vuelve unos 4 s después.
+
+### Suspensión
+
+El primer intento falló con `mtu3 11201000.usb: ip sleep failed`. Con el
+gadget enlazado, `mtu3` baja D+ para suspender y luego espera un estado
+que su controlador solo alcanza con D+ activo. El gancho
+`suspend-userspace/usr/lib/systemd/system-sleep/tb375fc-usb-gadget`
+desenlaza el gadget antes y lo enlaza al volver; la consola serie se
+cierra y hay que iniciar sesión otra vez. Corregir `mtu3` lo haría
+innecesario.
+
+Con el USB desenlazado, `rtcwake -m freeze` durmió 15 s y
+`systemctl suspend` 25 s; la alarma del RTC los despertó a la hora
+pedida. Volvieron Wi‑Fi, sensores, pantalla y USB. No se midió el consumo
+dormida, ni se probó el botón de encendido o una suspensión larga.
+
+### Cortes de Wi‑Fi en reposo
+
+Se registró un corte iniciado por la tablet con motivo 4. Tras 30 s sin
+tráfico mac80211 consulta al punto de acceso y desconecta si 2 tramas
+seguidas quedan sin confirmar, algo posible con señal débil. Es la causa
+probable, no reproducida.
+`wifi-userspace/etc/modprobe.d/tb375fc-wifi-tolerance.conf` sube el
+límite a 10 y conserva el ahorro de energía 802.11.
 
 ### Rotación de Plasma y diagnóstico Wi‑Fi
 
@@ -729,6 +753,7 @@ En el primer reinicio el controlador liberó el SCP y recibió READY, pero
 abandonó porque el núcleo no aceptó en 20 ms el pedido de mantenerse
 despierto. El límite pasó a 1 s, el del controlador de Lenovo. Con eso
 los sensores respondieron sin reiniciar, y en el arranque siguiente el
-servicio inició el SCP desde cero en 2 s. Falta probar la suspensión. El
+servicio inició el SCP desde cero en 2 s. Tras una suspensión siguió
+respondiendo. El
 servicio deja una marca en `/var/lib/tb375fc/sensors-starting` mientras
 arranca; si el equipo se cuelga ahí, el siguiente arranque lo omite.

@@ -317,8 +317,9 @@ innecesario.
 
 Con el USB desenlazado, `rtcwake -m freeze` durmió 15 s y
 `systemctl suspend` 25 s; la alarma del RTC los despertó a la hora
-pedida. Volvieron Wi‑Fi, sensores, pantalla y USB. No se midió el consumo
-dormida, ni se probó el botón de encendido o una suspensión larga.
+pedida. Volvieron Wi‑Fi, sensores, pantalla y USB. Después Plasma la
+suspendió por su cuenta y el botón de encendido la despertó a los 46 s.
+No se midió el consumo dormida ni se probó una suspensión larga.
 
 ### Cortes de Wi‑Fi en reposo
 

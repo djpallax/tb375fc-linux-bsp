@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-only
 /*
- * One-shot RAW10 capture from the rear OV13B10 of the TB375FC:
- * CSI1 -> SENINF 2 -> mux 0 -> CAMSV0 -> a physically contiguous buffer.
+ * One-shot RAW10 capture from the TB375FC cameras, one at a time:
+ * rear OV13B10 on CSI1 and SENINF 2, front SC820CS on CSI0 and SENINF 0,
+ * then mux 0 -> CAMSV0 -> a physically contiguous buffer.
  *
  * The writes go through the MDP IOMMU even with MMU_EN clear in the LARB port.
  * The buffer is mapped there for the length of a capture, at an IOVA equal to
@@ -10,7 +11,8 @@
  * working registers read back the buffer address, and it gets a single buffer:
  * with none left it drops the next frames.
  *
- * Usage: echo 1 > /sys/kernel/debug/tb375fc-camera/capture
+ * Usage: echo 1 > /sys/module/tb375fc_camera_capture/parameters/sensor (front)
+ *        echo 1 > /sys/kernel/debug/tb375fc-camera/capture
  *        cat /sys/kernel/debug/tb375fc-camera/frame > frame.raw
  */
 #include <linux/bitfield.h>
@@ -36,23 +38,20 @@
 
 #include "capture-data.h"
 
-#define WIDTH		4208
-#define HEIGHT		3120
-#define STRIDE		ALIGN(WIDTH * 10 / 8, 16)
-#define FRAME_SIZE	(STRIDE * HEIGHT)
+#define STRIDE(s)	ALIGN((s)->width * 10 / 8, 16)
+#define FRAME_SIZE(s)	(STRIDE(s) * (s)->height)
 /* Untouched pages around the frame show a write outside of it */
 #define GUARD		SZ_64K
 #define FILL		0xa5
 #define DT_RAW10	0x2b
 
-/* SENINF, relative to its base. CSI1 is interface 2 */
-#define SENINF_INTF		2
+/* SENINF, relative to its base. CSI port n is interface 2 * n */
 #define SENINF_TOP_CTRL2	0x04
 #define SENINF_TOP_MUX_CTRL_0	0x10
-#define SENINF_CTRL		(0x200 + 0x1000 * SENINF_INTF)
-#define SENINF_CSI2_CTRL	(SENINF_CTRL + 0x10)
-#define SENINF_CSI2_S(n)	(0xa00 + 0x1000 * SENINF_INTF + 0x20 + 4 * (n))
-#define SENINF_CSI2_CH(n)	(0xa00 + 0x1000 * SENINF_INTF + 0x60 + 4 * (n))
+#define SENINF_CTRL(i)		(0x200 + 0x1000 * (i))
+#define SENINF_CSI2_CTRL(i)	(SENINF_CTRL(i) + 0x10)
+#define SENINF_CSI2_S(i, n)	(0xa00 + 0x1000 * (i) + 0x20 + 4 * (n))
+#define SENINF_CSI2_CH(i, n)	(0xa00 + 0x1000 * (i) + 0x60 + 4 * (n))
 #define SENINF_MUX		0xd00	/* mux 0 */
 #define MUX_CTRL_0		(SENINF_MUX + 0x0)
 #define MUX_CTRL_1		(SENINF_MUX + 0x4)
@@ -136,21 +135,54 @@
 
 #define CQ_SW_RST_CTL		0x10
 
-#define CSIRX_TOP_CTRL		0xc000
+/* Receiver, relative to its CSI port */
+#define CSIRX_PORT(n)		(0x8000 * (n))
+#define CSIRX_TOP_CTRL		0x4000
 #define CSIRX_TOP_SW_RESET	BIT(0)
 #define CSIRX_8PIX_SHARE	BIT(16)
 #define CSIRX_BG_CORE		BIT(0)
 #define CSIRX_BG_LPF		BIT(1)
 #define CSIRX_CAL_EN		GENMASK(21, 16)
 
-#define OV_ADDR			0x36
-#define OV_CHIP_ID		0x300a
-#define OV_MODE_SELECT		0x0100
-#define OV_SW_RESET		0x0103
-#define OV_EXPOSURE		0x3500
-#define OV_ANALOG_GAIN		0x3508
-#define OV_OUTPUT_SIZE		0x3808
-#define OV_TABLE		"lenovo/tb375fc/ov13b10-video.bin"
+/* Common to both sensors */
+#define SENSOR_ADDR		0x36
+#define SENSOR_MODE_SELECT	0x0100
+#define SENSOR_SW_RESET		0x0103
+
+struct cam;
+static int ov13b10_set_gain(struct cam *cam, u32 gain);
+static int sc820cs_set_gain(struct cam *cam, u32 gain);
+
+struct sensor {
+	const char *name, *table;
+	unsigned int port;		/* CSI */
+	u32 width, height;
+	u16 id_reg, size_reg, exposure_reg;
+	u8 id_len, exposure_shift;
+	int (*set_gain)(struct cam *cam, u32 gain);	/* 1024 is 1x */
+	u32 id;
+};
+
+static const struct sensor sensors[] = {
+	{
+		.name = "rear", .table = "lenovo/tb375fc/ov13b10-video.bin",
+		.port = 1, .width = 4208, .height = 3120,
+		.id_reg = 0x300a, .id_len = 3, .id = 0x560d42, .size_reg = 0x3808,
+		.exposure_reg = 0x3500, .set_gain = ov13b10_set_gain,
+	}, {
+		.name = "front", .table = "lenovo/tb375fc/sc820cs-video.bin",
+		.port = 0, .width = 3264, .height = 2448,
+		.id_reg = 0x3107, .id_len = 2, .id = 0xd154, .size_reg = 0x3208,
+		.exposure_reg = 0x3e00, .exposure_shift = 4,
+		.set_gain = sc820cs_set_gain,
+	},
+};
+#define REAR	0
+#define FRONT	1
+
+static uint sensor;
+module_param(sensor, uint, 0600);
+MODULE_PARM_DESC(sensor, "0 rear, 1 front");
 
 static uint tag = 2;
 module_param(tag, uint, 0600);
@@ -158,18 +190,21 @@ MODULE_PARM_DESC(tag, "CAMSV0 slot, 0-7. Android uses 2");
 static uint pix_mode = 3;
 module_param(pix_mode, uint, 0600);
 MODULE_PARM_DESC(pix_mode, "log2 of the pixels sent per clock; the capture engine takes 8, so 3");
-static uint csi1_trim;
-module_param(csi1_trim, uint, 0600);
-MODULE_PARM_DESC(csi1_trim, "CSI1 termination word, eFuse offset 0x1d8");
+static uint csi_trim[2];
+module_param_array(csi_trim, uint, NULL, 0600);
+MODULE_PARM_DESC(csi_trim, "CSI0 and CSI1 termination words, eFuse offsets 0x1d4 and 0x1d8");
 static uint exposure;
 module_param(exposure, uint, 0600);
 MODULE_PARM_DESC(exposure, "Exposure in lines, 0 keeps the mode table");
 static uint gain;
 module_param(gain, uint, 0600);
-MODULE_PARM_DESC(gain, "Analog gain register, 0 keeps the mode table");
+MODULE_PARM_DESC(gain, "Gain, 1024 is 1x, 0 keeps the mode table");
 static uint skip = 3;
 module_param(skip, uint, 0600);
 MODULE_PARM_DESC(skip, "Frames to let pass before the capture, up to 30");
+static bool hold_path;
+module_param(hold_path, bool, 0400);
+MODULE_PARM_DESC(hold_path, "Keep the clocks to memory on while loaded, not only in a capture");
 static bool arm_only;
 module_param(arm_only, bool, 0600);
 MODULE_PARM_DESC(arm_only, "Program and check everything, start neither sensor nor DMA");
@@ -177,18 +212,23 @@ MODULE_PARM_DESC(arm_only, "Program and check everything, start neither sensor n
 struct cam {
 	struct device *dev;
 	void __iomem *ana, *seninf, *larb, *sv, *dma, *cq, *sv_in, *dma_in;
-	struct clk_bulk_data *clks;	/* clks[0] is the sensor's */
+	const struct sensor *s;		/* the one in use, and its number */
+	unsigned int n;
+	void __iomem *csi;		/* its port in ana */
+	struct clk_bulk_data *clks;	/* first the master clocks of the sensors */
 	int num_clks;
 	struct dev_pm_domain_list *pds;
-	struct i2c_adapter *i2c;
-	struct gpio_desc *reset, *analog, *core;
+	struct i2c_adapter *i2c[2];
+	struct gpio_desc *reset[2], *analog, *core[2];
 	struct regulator *dovdd, *afvdd;
 	struct pinctrl *pins;
-	struct pinctrl_state *mclk_on, *mclk_off;
+	struct pinctrl_state *mclk_on[2], *mclk_off[2];
 	struct mutex lock;		/* one capture at a time */
 	void *cpu;
 	dma_addr_t bus;
-	struct device *iommu, *codec;	/* the IOMMU, and a user of its table */
+	struct device *path[3];		/* the way to memory, see path_nodes */
+	struct device *codec;		/* a user of the IOMMU's page table */
+	bool stuck;			/* left powered with writes pending */
 	struct debugfs_blob_wrapper blob;
 	struct dentry *dir;
 };
@@ -200,23 +240,23 @@ static void rmw(void __iomem *reg, u32 mask, u32 val)
 
 /* ---- sensor ---- */
 
-static int ov_write(struct cam *cam, u16 reg, u8 val)
+static int sensor_write(struct cam *cam, u16 reg, u8 val)
 {
 	u8 buf[] = { reg >> 8, reg, val };
-	struct i2c_msg msg = { .addr = OV_ADDR, .len = sizeof(buf), .buf = buf };
-	int ret = i2c_transfer(cam->i2c, &msg, 1);
+	struct i2c_msg msg = { .addr = SENSOR_ADDR, .len = sizeof(buf), .buf = buf };
+	int ret = i2c_transfer(cam->i2c[cam->n], &msg, 1);
 
 	return ret == 1 ? 0 : ret < 0 ? ret : -EIO;
 }
 
-static int ov_read(struct cam *cam, u16 reg, unsigned int len, u32 *val)
+static int sensor_read(struct cam *cam, u16 reg, unsigned int len, u32 *val)
 {
 	u8 idx[] = { reg >> 8, reg }, buf[4];
 	struct i2c_msg msg[] = {
-		{ .addr = OV_ADDR, .len = sizeof(idx), .buf = idx },
-		{ .addr = OV_ADDR, .flags = I2C_M_RD, .len = len, .buf = buf },
+		{ .addr = SENSOR_ADDR, .len = sizeof(idx), .buf = idx },
+		{ .addr = SENSOR_ADDR, .flags = I2C_M_RD, .len = len, .buf = buf },
 	};
-	int ret = i2c_transfer(cam->i2c, msg, ARRAY_SIZE(msg));
+	int ret = i2c_transfer(cam->i2c[cam->n], msg, ARRAY_SIZE(msg));
 
 	if (ret != ARRAY_SIZE(msg))
 		return ret < 0 ? ret : -EIO;
@@ -225,67 +265,95 @@ static int ov_read(struct cam *cam, u16 reg, unsigned int len, u32 *val)
 	return 0;
 }
 
+static int ov13b10_set_gain(struct cam *cam, u32 gain)
+{
+	gain = min(gain, 15872U);	/* 15.5x, the most it takes */
+	return sensor_write(cam, 0x3508, gain >> 10) ?:
+	       sensor_write(cam, 0x3509, gain >> 2);
+}
+
+/* Doubling steps, and the rest in 1/128 */
+static int sc820cs_set_gain(struct cam *cam, u32 gain)
+{
+	static const u8 code[] = { 0x00, 0x08, 0x09, 0x0b, 0x0f };
+	unsigned int step = min(fls(gain >> 10) - 1, 4);
+
+	return sensor_write(cam, 0x3e08, code[step]) ?:
+	       sensor_write(cam, 0x3e07, min(gain >> step >> 3, 0xffU));
+}
+
 static void sensor_off(struct cam *cam)
 {
-	gpiod_set_value_cansleep(cam->reset, 1);
-	regulator_disable(cam->afvdd);
-	gpiod_set_value_cansleep(cam->core, 0);
+	gpiod_set_value_cansleep(cam->reset[cam->n], 1);
+	if (cam->n == REAR)
+		regulator_disable(cam->afvdd);
+	gpiod_set_value_cansleep(cam->core[cam->n], 0);
 	gpiod_set_value_cansleep(cam->analog, 0);
 	regulator_disable(cam->dovdd);
-	pinctrl_select_state(cam->pins, cam->mclk_off);
-	clk_disable_unprepare(cam->clks[0].clk);
+	pinctrl_select_state(cam->pins, cam->mclk_off[cam->n]);
+	clk_disable_unprepare(cam->clks[cam->n].clk);
 }
 
 static int sensor_on(struct cam *cam)
 {
 	int ret;
 
-	ret = clk_prepare_enable(cam->clks[0].clk);
+	ret = clk_prepare_enable(cam->clks[cam->n].clk);
 	if (ret)
 		return ret;
-	ret = pinctrl_select_state(cam->pins, cam->mclk_on);
+	ret = pinctrl_select_state(cam->pins, cam->mclk_on[cam->n]);
 	if (ret)
 		goto clock;
 	usleep_range(1000, 2000);
 	ret = regulator_enable(cam->dovdd);
 	if (ret)
 		goto pin;
-	usleep_range(1000, 2000);
-	gpiod_set_value_cansleep(cam->analog, 1);
-	usleep_range(1000, 2000);
-	gpiod_set_value_cansleep(cam->core, 1);
-	usleep_range(5000, 6000);
-	ret = regulator_enable(cam->afvdd);
-	if (ret)
-		goto rails;
-	usleep_range(3000, 4000);
-	gpiod_set_value_cansleep(cam->reset, 0);
+	/* The vendor's order: the front sensor takes its core supply first */
+	if (cam->n == FRONT) {
+		usleep_range(5000, 6000);
+		gpiod_set_value_cansleep(cam->core[FRONT], 1);
+		usleep_range(9000, 10000);
+		gpiod_set_value_cansleep(cam->analog, 1);
+		usleep_range(5000, 6000);
+	} else {
+		usleep_range(1000, 2000);
+		gpiod_set_value_cansleep(cam->analog, 1);
+		usleep_range(1000, 2000);
+		gpiod_set_value_cansleep(cam->core[REAR], 1);
+		usleep_range(5000, 6000);
+		ret = regulator_enable(cam->afvdd);
+		if (ret)
+			goto rails;
+		usleep_range(3000, 4000);
+	}
+	gpiod_set_value_cansleep(cam->reset[cam->n], 0);
 	usleep_range(5000, 6000);
 	return 0;
 
 rails:
-	gpiod_set_value_cansleep(cam->core, 0);
+	gpiod_set_value_cansleep(cam->core[cam->n], 0);
 	gpiod_set_value_cansleep(cam->analog, 0);
 	regulator_disable(cam->dovdd);
 pin:
-	pinctrl_select_state(cam->pins, cam->mclk_off);
+	pinctrl_select_state(cam->pins, cam->mclk_off[cam->n]);
 clock:
-	clk_disable_unprepare(cam->clks[0].clk);
+	clk_disable_unprepare(cam->clks[cam->n].clk);
 	return ret;
 }
 
 static int sensor_setup(struct cam *cam)
 {
+	const struct sensor *s = cam->s;
 	const struct firmware *fw;
 	u32 id, size;
 	size_t i;
 	int ret;
 
-	ret = ov_read(cam, OV_CHIP_ID, 3, &id);
-	if (ret || id != 0x560d42)
+	ret = sensor_read(cam, s->id_reg, s->id_len, &id);
+	if (ret || id != s->id)
 		return dev_err_probe(cam->dev, ret ?: -ENODEV, "sensor ID %#x\n", id);
 
-	ret = request_firmware(&fw, OV_TABLE, cam->dev);
+	ret = request_firmware(&fw, s->table, cam->dev);
 	if (ret)
 		return ret;
 	if (!fw->size || fw->size % 3 || fw->size > SZ_4K)
@@ -293,85 +361,87 @@ static int sensor_setup(struct cam *cam)
 	for (i = 0; !ret && i < fw->size; i += 3) {
 		u16 reg = fw->data[i] << 8 | fw->data[i + 1];
 
-		ret = reg == OV_MODE_SELECT ? -EINVAL :
-					      ov_write(cam, reg, fw->data[i + 2]);
-		if (reg == OV_SW_RESET)
+		ret = reg == SENSOR_MODE_SELECT ? -EINVAL :
+					      sensor_write(cam, reg, fw->data[i + 2]);
+		if (reg == SENSOR_SW_RESET)
 			usleep_range(5000, 6000);
 	}
 	release_firmware(fw);
 	if (ret)
 		return ret;
 
-	ret = ov_read(cam, OV_OUTPUT_SIZE, 4, &size);
+	ret = sensor_read(cam, s->size_reg, 4, &size);
 	if (ret)
 		return ret;
-	if (size != (WIDTH << 16 | HEIGHT))
+	if (size != (s->width << 16 | s->height))
 		return dev_err_probe(cam->dev, -EINVAL, "sensor size %#x\n", size);
 
-	if (exposure)
-		ret = ov_write(cam, OV_EXPOSURE, exposure >> 16) ?:
-		      ov_write(cam, OV_EXPOSURE + 1, exposure >> 8) ?:
-		      ov_write(cam, OV_EXPOSURE + 2, exposure);
+	if (exposure) {
+		u32 val = exposure << s->exposure_shift;
+
+		ret = sensor_write(cam, s->exposure_reg, val >> 16) ?:
+		      sensor_write(cam, s->exposure_reg + 1, val >> 8) ?:
+		      sensor_write(cam, s->exposure_reg + 2, val);
+	}
 	if (!ret && gain)
-		ret = ov_write(cam, OV_ANALOG_GAIN, gain >> 8) ?:
-		      ov_write(cam, OV_ANALOG_GAIN + 1, gain);
+		ret = s->set_gain(cam, clamp(gain, 1024U, 16384U));
 	return ret;
 }
 
 /* ---- receiver: the values that delivered packets with a correct CRC ---- */
 
-static void csi1_start(struct cam *cam)
+static void csi_start(struct cam *cam)
 {
 	const u32 analog = BIT(20) | GENMASK(14, 12) | GENMASK(10, 8) | GENMASK(1, 0);
 	const u32 eq = GENMASK(15, 8) | GENMASK(6, 0);
 	const u32 timing = GENMASK(25, 8) | BIT(29);
 	const u32 lane = 40 << 18 | 64 << 8 | BIT(29);
 	const struct { u32 off, mask, val; } cfg[] = {
-		{ 0xc040, GENMASK(9, 8) | GENMASK(1, 0), BIT(0) },
-		{ 0x8000, analog, BIT(14) | GENMASK(10, 8) },
-		{ 0x9000, analog, GENMASK(10, 8) },
-		{ 0x8014, eq, 0x177 },
-		{ 0x9014, eq, 0x177 },
-		{ 0x80f4, U32_MAX, 0x04340244 },
-		{ 0x8100, BIT(8) | BIT(0), BIT(8) | BIT(0) },
-		{ 0x9100, BIT(8) | BIT(0), BIT(8) | BIT(0) },
-		{ 0x8020, CSIRX_CAL_EN, 0 },
-		{ 0x9020, CSIRX_CAL_EN, 0 },
-		{ 0xa004, BIT(31) | 0x777777, BIT(31) | 0x403102 },
-		{ 0xa010, GENMASK(23, 16), 40 << 16 },
-		{ 0xa020, timing, lane },
-		{ 0xa024, timing, lane },
-		{ 0xa028, timing, lane },
-		{ 0xa02c, timing, lane },
-		{ 0xa0f0, U32_MAX, 0xf1 },
-		{ 0xa180, BIT(3), BIT(3) },
-		{ 0xa000, GENMASK(11, 8) | GENMASK(1, 0), GENMASK(11, 8) | BIT(0) },
-		{ 0xd004, GENMASK(9, 7) | GENMASK(5, 4) | GENMASK(2, 0),
+		{ 0x4040, GENMASK(9, 8) | GENMASK(1, 0), BIT(0) },
+		{ 0, analog, BIT(14) | GENMASK(10, 8) },
+		{ 0x1000, analog, GENMASK(10, 8) },
+		{ 0x14, eq, 0x177 },
+		{ 0x1014, eq, 0x177 },
+		{ 0xf4, U32_MAX, 0x04340244 },
+		{ 0x100, BIT(8) | BIT(0), BIT(8) | BIT(0) },
+		{ 0x1100, BIT(8) | BIT(0), BIT(8) | BIT(0) },
+		{ 0x20, CSIRX_CAL_EN, 0 },
+		{ 0x1020, CSIRX_CAL_EN, 0 },
+		{ 0x2004, BIT(31) | 0x777777, BIT(31) | 0x403102 },
+		{ 0x2010, GENMASK(23, 16), 40 << 16 },
+		{ 0x2020, timing, lane },
+		{ 0x2024, timing, lane },
+		{ 0x2028, timing, lane },
+		{ 0x202c, timing, lane },
+		{ 0x20f0, U32_MAX, 0xf1 },
+		{ 0x2180, BIT(3), BIT(3) },
+		{ 0x2000, GENMASK(11, 8) | GENMASK(1, 0), GENMASK(11, 8) | BIT(0) },
+		{ 0x5004, GENMASK(9, 7) | GENMASK(5, 4) | GENMASK(2, 0),
 			  BIT(7) | GENMASK(5, 4) | GENMASK(2, 1) },
-		{ 0xd008, GENMASK(10, 0), 0 },
-		{ 0xd010, GENMASK(31, 11) | GENMASK(9, 8) | GENMASK(4, 0), BIT(8) | 31 },
-		{ 0xd000, GENMASK(3, 0), GENMASK(3, 0) },
-		{ 0xd0e0, BIT(17), BIT(17) },
+		{ 0x5008, GENMASK(10, 0), 0 },
+		{ 0x5010, GENMASK(31, 11) | GENMASK(9, 8) | GENMASK(4, 0), BIT(8) | 31 },
+		{ 0x5000, GENMASK(3, 0), GENMASK(3, 0) },
+		{ 0x50e0, BIT(17), BIT(17) },
 	};
-	void __iomem *ana = cam->ana;
+	void __iomem *csi = cam->csi;
 	unsigned int i;
 
-	rmw(ana + CSIRX_TOP_CTRL, 0, CSIRX_TOP_SW_RESET);
-	readl(ana + CSIRX_TOP_CTRL);
+	rmw(csi + CSIRX_TOP_CTRL, 0, CSIRX_TOP_SW_RESET);
+	readl(csi + CSIRX_TOP_CTRL);
 	udelay(1);
-	rmw(ana + CSIRX_TOP_CTRL, CSIRX_TOP_SW_RESET | CSIRX_8PIX_SHARE, 0);
+	rmw(csi + CSIRX_TOP_CTRL, CSIRX_TOP_SW_RESET | CSIRX_8PIX_SHARE, 0);
 
 	for (i = 0; i < ARRAY_SIZE(cfg); i++)
-		rmw(ana + cfg[i].off, cfg[i].mask, cfg[i].val);
-	for (i = 0; csi1_trim && i < 6; i++) {
-		u32 code = csi1_trim >> (27 - i * 5) & 0x1f;
+		rmw(csi + cfg[i].off, cfg[i].mask, cfg[i].val);
+	for (i = 0; csi_trim[cam->s->port] && i < 6; i++) {
+		u32 code = csi_trim[cam->s->port] >> (27 - i * 5) & 0x1f;
 
-		rmw(ana + 0x8008 + i / 3 * 0x1000 + i % 3 * 4,
+		rmw(csi + 0x8 + i / 3 * 0x1000 + i % 3 * 4,
 		    GENMASK(12, 8) | GENMASK(4, 0), code << 8 | code);
 	}
 	udelay(200);
 	for (i = 0; i < 2; i++) {
-		void __iomem *bank = ana + 0x8000 + i * 0x1000;
+		void __iomem *bank = csi + i * 0x1000;
 
 		rmw(bank, 0, CSIRX_BG_CORE);
 		readl(bank);
@@ -381,42 +451,42 @@ static void csi1_start(struct cam *cam)
 		udelay(1);
 		rmw(bank + 0x20, 0, CSIRX_CAL_EN);
 	}
-	writel(U32_MAX, ana + 0xd0c8);
+	writel(U32_MAX, csi + 0x50c8);
 }
 
-static void csi1_stop(struct cam *cam)
+static void csi_stop(struct cam *cam)
 {
-	writel(0, cam->ana + 0xd000);
-	rmw(cam->ana + 0x8020, CSIRX_CAL_EN, 0);
-	rmw(cam->ana + 0x9020, CSIRX_CAL_EN, 0);
-	rmw(cam->ana + 0x8000, CSIRX_BG_CORE | CSIRX_BG_LPF, 0);
-	rmw(cam->ana + 0x9000, CSIRX_BG_CORE | CSIRX_BG_LPF, 0);
-	readl(cam->ana + 0x9000);
+	writel(0, cam->csi + 0x5000);
+	rmw(cam->csi + 0x20, CSIRX_CAL_EN, 0);
+	rmw(cam->csi + 0x1020, CSIRX_CAL_EN, 0);
+	rmw(cam->csi, CSIRX_BG_CORE | CSIRX_BG_LPF, 0);
+	rmw(cam->csi + 0x1000, CSIRX_BG_CORE | CSIRX_BG_LPF, 0);
+	readl(cam->csi + 0x1000);
 }
 
-/* ---- SENINF: interface 2 -> mux 0 -> the CAMSV0 slot ---- */
+/* ---- SENINF: the interface of the port -> mux 0 -> the CAMSV0 slot ---- */
 
 static void seninf_start(struct cam *cam)
 {
 	void __iomem *base = cam->seninf;
 	void __iomem *mux = base + CAM_MUX(tag);
-	unsigned int shift = tag % 4 * 8;
+	unsigned int shift = tag % 4 * 8, intf = 2 * cam->s->port;
 	int i, page;
 
 	for (i = 0; i < CAM_MUX_NUM; i++)
 		rmw(base + CAM_MUX(i) + PCSR_CTRL, PCSR_EN, 0);
 
 	for (i = 0; i < 8; i++)
-		writel(0, base + SENINF_CSI2_S(i));
+		writel(0, base + SENINF_CSI2_S(intf, i));
 	for (i = 0; i < 4; i++)
-		writel(0, base + SENINF_CSI2_CH(i));
+		writel(0, base + SENINF_CSI2_CH(intf, i));
 	/* Virtual channel 0, RAW10, both interleaved, into group 0 */
-	writel(DT_RAW10 << 16 | BIT(4) | BIT(0), base + SENINF_CSI2_S(0));
-	writel(BIT(8), base + SENINF_CSI2_CH(0));
+	writel(DT_RAW10 << 16 | BIT(4) | BIT(0), base + SENINF_CSI2_S(intf, 0));
+	writel(BIT(8), base + SENINF_CSI2_CH(intf, 0));
 
 	rmw(base + SENINF_TOP_CTRL2, 0, BIT(1));
-	rmw(base + SENINF_CSI2_CTRL, 0, BIT(0));
-	rmw(base + SENINF_CTRL, 0, BIT(0));
+	rmw(base + SENINF_CSI2_CTRL(intf), 0, BIT(0));
+	rmw(base + SENINF_CTRL(intf), 0, BIT(0));
 
 	rmw(base + MUX_CTRL_0, 0, BIT(0));
 	rmw(base + MUX_CTRL_1, GENMASK(10, 8) | GENMASK(3, 0),
@@ -424,7 +494,7 @@ static void seninf_start(struct cam *cam)
 	rmw(base + MUX_OPT, BIT(17) | BIT(16), BIT(3));
 	rmw(base + MUX_CTRL_0, 0, BIT(2) | BIT(1));
 	rmw(base + MUX_CTRL_0, BIT(2) | BIT(1), 0);
-	rmw(base + SENINF_TOP_MUX_CTRL_0, GENMASK(4, 0), SENINF_INTF);
+	rmw(base + SENINF_TOP_MUX_CTRL_0, GENMASK(4, 0), intf);
 	rmw(base + MUX_VC_SEL0, GENMASK(7, 0), BIT(7));
 
 	/* The slot has a next and a current page; fill in both */
@@ -435,7 +505,7 @@ static void seninf_start(struct cam *cam)
 		rmw(mux + PCSR_TAG_VC_SEL, 0xff << shift, BIT(7) << shift);
 		rmw(mux + PCSR_TAG_DT_SEL, 0xff << shift,
 		    (BIT(7) | DT_RAW10) << shift);
-		writel(HEIGHT << 16 | WIDTH, mux + PCSR_CHK_CTL);
+		writel(cam->s->height << 16 | cam->s->width, mux + PCSR_CHK_CTL);
 		/* Source 0 is the first output of mux 0, now and next */
 		rmw(mux + PCSR_CTRL, GENMASK(22, 16) | GENMASK(10, 0),
 		    pix_mode << 8 | PCSR_EN);
@@ -446,11 +516,12 @@ static void seninf_start(struct cam *cam)
 static void seninf_stop(struct cam *cam)
 {
 	void __iomem *base = cam->seninf;
+	unsigned int intf = 2 * cam->s->port;
 
 	rmw(base + CAM_MUX(tag) + PCSR_CTRL, PCSR_EN, 0);
 	rmw(base + MUX_CTRL_0, BIT(0), 0);
-	rmw(base + SENINF_CTRL, BIT(0), 0);
-	rmw(base + SENINF_CSI2_CTRL, BIT(0), 0);
+	rmw(base + SENINF_CTRL(intf), BIT(0), 0);
+	rmw(base + SENINF_CSI2_CTRL(intf), BIT(0), 0);
 }
 
 /* ---- CAMSV0 ---- */
@@ -501,8 +572,8 @@ static bool sv_loaded(struct cam *cam, u32 addr)
 
 	dev_info(cam->dev, "loaded: addr=%#x:%08x basic=%#x pxl=%#x lin=%#x fmt=%#x\n",
 		 hi, lo, basic, pxl, lin, fmt);
-	return lo == addr && !hi && FIELD_GET(DMA_STRIDE, basic) == STRIDE &&
-	       pxl == WIDTH << 16 && lin == HEIGHT << 16 &&
+	return lo == addr && !hi && FIELD_GET(DMA_STRIDE, basic) == STRIDE(cam->s) &&
+	       pxl == cam->s->width << 16 && lin == cam->s->height << 16 &&
 	       (fmt & SV_FORMAT_USED) == SV_FORMAT_RAW10;
 }
 
@@ -565,10 +636,10 @@ static int sv_setup(struct cam *cam)
 	writel(0x115500aa, dma + DMA_CON1_IMG2);
 	writel(0x80aa0000, dma + DMA_CON4_IMG2);
 
-	writel(WIDTH << 16, sv + SV_GRAB_PXL(tag));
-	writel(HEIGHT << 16, sv + SV_GRAB_LIN(tag));
+	writel(cam->s->width << 16, sv + SV_GRAB_PXL(tag));
+	writel(cam->s->height << 16, sv + SV_GRAB_LIN(tag));
 	writel(SV_FORMAT_RAW10, sv + SV_FORMAT(tag));
-	rmw(dma + DMA_BASIC(tag), DMA_STRIDE, FIELD_PREP(DMA_STRIDE, STRIDE));
+	rmw(dma + DMA_BASIC(tag), DMA_STRIDE, FIELD_PREP(DMA_STRIDE, STRIDE(cam->s)));
 	writel(BIT(tag), sv + SV_DMA_EN_IMG);
 	writel(SV_FBC_EN, sv + SV_FBC0(tag));
 
@@ -583,10 +654,10 @@ static int sv_setup(struct cam *cam)
 	return dev_err_probe(cam->dev, -EIO, "settings not loaded, DMA not started\n");
 }
 
-static void sv_stop(struct cam *cam)
+static int sv_stop(struct cam *cam)
 {
 	void __iomem *sv = cam->sv;
-	int i;
+	int i, ret;
 
 	writel(1, sv + SV_DCM_DIS);
 	writel(0, sv + SV_DONE_EN);
@@ -601,10 +672,11 @@ static void sv_stop(struct cam *cam)
 	rmw(sv + SV_PATH_CFG, 0, SV_DB_LOAD_DIS);
 	rmw(sv + SV_PATH_CFG, SV_DB_LOAD_DIS, 0);
 	rmw(sv + SV_SEN_MODE, SV_CMOS_EN, 0);
-	sv_reset(cam);
+	ret = sv_reset(cam);
 	writel(0, sv + SV_DMA_EN_IMG);
 	writel(0, sv + SV_FBC0(tag));
 	sv_load(cam);
+	return ret;
 }
 
 static void show_state(struct cam *cam, const char *when)
@@ -612,7 +684,7 @@ static void show_state(struct cam *cam, const char *when)
 	void __iomem *mux = cam->seninf + CAM_MUX(tag);
 
 	dev_info(cam->dev, "%s: csi packets=%#x irq=%#x, mux=%#x irq=%#x, slot ctrl=%#x opt=%#x size=%#x irq=%#x\n",
-		 when, readl(cam->ana + 0xd0dc), readl(cam->ana + 0xd0c8),
+		 when, readl(cam->csi + 0x50dc), readl(cam->csi + 0x50c8),
 		 readl(cam->seninf + MUX_CTRL_1), readl(cam->seninf + SENINF_MUX + 0x14),
 		 readl(mux + PCSR_CTRL), readl(mux + PCSR_OPT),
 		 readl(mux + PCSR_CHK_RES), readl(mux + PCSR_IRQ_STATUS));
@@ -645,14 +717,15 @@ static int wait_frame(struct cam *cam)
 
 static void check_buffer(struct cam *cam)
 {
+	const struct sensor *s = cam->s;
 	u8 *buf = cam->cpu, *frame = buf + GUARD;
 	u32 rows = 0, y;
 
-	for (y = 0; y < HEIGHT; y++)
-		rows += !!memchr_inv(frame + y * STRIDE, FILL, WIDTH * 10 / 8);
-	dev_info(cam->dev, "rows written %u of %u, guards %s\n", rows, HEIGHT,
+	for (y = 0; y < s->height; y++)
+		rows += !!memchr_inv(frame + y * STRIDE(s), FILL, s->width * 10 / 8);
+	dev_info(cam->dev, "rows written %u of %u, guards %s\n", rows, s->height,
 		 memchr_inv(buf, FILL, GUARD) ||
-		 memchr_inv(frame + FRAME_SIZE, FILL, GUARD) ? "TOUCHED" : "intact");
+		 memchr_inv(frame + FRAME_SIZE(s), FILL, GUARD) ? "TOUCHED" : "intact");
 }
 
 static int stream(struct cam *cam)
@@ -665,7 +738,7 @@ static int stream(struct cam *cam)
 	ret = sensor_setup(cam);
 	if (ret)
 		goto off;
-	ret = ov_write(cam, OV_MODE_SELECT, 1);
+	ret = sensor_write(cam, SENSOR_MODE_SELECT, 1);
 	if (ret)
 		goto off;
 	/* 95 ms holds a frame at 10 fps or more; the mode runs at 30 */
@@ -677,7 +750,7 @@ static int stream(struct cam *cam)
 	rmw(cam->sv + SV_FBC0(tag), 0, SV_FBC_RCNT_INC);
 	ret = wait_frame(cam);
 
-	err = ov_write(cam, OV_MODE_SELECT, 0);
+	err = sensor_write(cam, SENSOR_MODE_SELECT, 0);
 	if (err)
 		dev_err(cam->dev, "sensor standby: %d\n", err);
 	/* Let the frame in flight end before the receiver goes away */
@@ -687,13 +760,44 @@ off:
 	return ret;
 }
 
-#define MAP_SIZE	PAGE_ALIGN(FRAME_SIZE + 2 * GUARD)
+/* The rear frame is the larger one, and the buffer holds either */
+#define BUF_SIZE	(FRAME_SIZE(&sensors[REAR]) + 2 * GUARD)
+#define MAP_SIZE	PAGE_ALIGN(BUF_SIZE)
+
+/*
+ * The writes cross both SMI commons and the MDP IOMMU. Nothing else holds
+ * their clocks while the screen is off. They have to run before the camera
+ * is powered and until it is off again, as both ends of the bus take part in
+ * that; otherwise the writes may stall in the SMI common until a reboot.
+ */
+static const char * const path_nodes[] = {
+	"/soc/smi@1e80f000", "/soc/smi@1e801000", "/soc/iommu@1e810000",
+};
+
+static void path_off(struct cam *cam, int i)
+{
+	while (--i >= 0)
+		pm_runtime_put_sync(cam->path[i]);
+}
+
+static int path_on(struct cam *cam)
+{
+	int i, ret;
+
+	for (i = 0; i < ARRAY_SIZE(path_nodes); i++) {
+		ret = pm_runtime_resume_and_get(cam->path[i]);
+		if (ret < 0) {
+			path_off(cam, i);
+			return ret;
+		}
+	}
+	return 0;
+}
 
 static int map_buffer(struct cam *cam)
 {
 	struct iommu_domain *domain = iommu_get_domain_for_dev(cam->codec);
 	size_t off;
-	int ret;
 
 	if (!domain || !(domain->type & __IOMMU_DOMAIN_PAGING))
 		return dev_err_probe(cam->dev, -ENODEV, "no page table to map in\n");
@@ -701,15 +805,8 @@ static int map_buffer(struct cam *cam)
 		if (iommu_iova_to_phys(domain, cam->bus + off))
 			return dev_err_probe(cam->dev, -EBUSY, "IOVA in use\n");
 
-	/* Its resume loads the page table and flushes the TLB */
-	ret = pm_runtime_resume_and_get(cam->iommu);
-	if (ret < 0)
-		return ret;
-	ret = iommu_map(domain, cam->bus, cam->bus, MAP_SIZE,
-			IOMMU_READ | IOMMU_WRITE, GFP_KERNEL);
-	if (ret)
-		pm_runtime_put(cam->iommu);
-	return ret;
+	return iommu_map(domain, cam->bus, cam->bus, MAP_SIZE,
+			 IOMMU_READ | IOMMU_WRITE, GFP_KERNEL);
 }
 
 static void unmap_buffer(struct cam *cam)
@@ -718,24 +815,32 @@ static void unmap_buffer(struct cam *cam)
 
 	if (iommu_unmap(domain, cam->bus, MAP_SIZE) != MAP_SIZE)
 		dev_err(cam->dev, "buffer not fully unmapped\n");
-	pm_runtime_put(cam->iommu);
 }
 
 static int capture(struct cam *cam)
 {
 	int i, ret, up;
 
-	if (tag >= SV_TAGS || pix_mode > 3)
+	if (tag >= SV_TAGS || pix_mode > 3 || sensor >= ARRAY_SIZE(sensors))
 		return -EINVAL;
-	memset(cam->cpu, FILL, FRAME_SIZE + 2 * GUARD);
+	if (cam->stuck)
+		return -EIO;
+	cam->n = sensor;
+	cam->s = &sensors[cam->n];
+	cam->csi = cam->ana + CSIRX_PORT(cam->s->port);
+	cam->blob.size = FRAME_SIZE(cam->s);
+	memset(cam->cpu, FILL, BUF_SIZE);
 	wmb(); /* the pattern has to be in memory before the engine writes */
 
+	ret = path_on(cam);
+	if (ret)
+		return ret;
 	for (up = 0; up < cam->pds->num_pds; up++) {
 		ret = pm_runtime_resume_and_get(cam->pds->pd_devs[up]);
 		if (ret < 0)
 			goto domains;
 	}
-	ret = clk_bulk_prepare_enable(cam->num_clks - 1, cam->clks + 1);
+	ret = clk_bulk_prepare_enable(cam->num_clks - 2, cam->clks + 2);
 	if (ret)
 		goto domains;
 
@@ -746,23 +851,31 @@ static int capture(struct cam *cam)
 	/* The engine is checked first, before any pixel can reach it */
 	ret = sv_setup(cam);
 	if (!ret) {
-		csi1_start(cam);
+		csi_start(cam);
 		seninf_start(cam);
 		show_state(cam, "ready");
 		if (!arm_only)
 			ret = stream(cam);
 	}
-	sv_stop(cam);
+	i = sv_stop(cam);
 	seninf_stop(cam);
-	csi1_stop(cam);
+	csi_stop(cam);
+	if (i) {
+		/* Keep the power, the mapping and this module until a reboot */
+		cam->stuck = true;
+		__module_get(THIS_MODULE);
+		dev_err(cam->dev, "writes pending, left powered: reboot to capture again\n");
+		return ret ?: i;
+	}
 	unmap_buffer(cam);
 clocks:
-	clk_bulk_disable_unprepare(cam->num_clks - 1, cam->clks + 1);
+	clk_bulk_disable_unprepare(cam->num_clks - 2, cam->clks + 2);
 domains:
 	for (i = up - 1; i >= 0; i--)
 		pm_runtime_put_sync_suspend(cam->pds->pd_devs[i]);
+	path_off(cam, ARRAY_SIZE(path_nodes));
 	check_buffer(cam);
-	dev_info(cam->dev, "capture: %d\n", ret);
+	dev_info(cam->dev, "%s capture: %d\n", cam->s->name, ret);
 	return ret;
 }
 
@@ -796,6 +909,11 @@ static void cam_put_device(void *data)
 	put_device(data);
 }
 
+static void cam_release_path(void *data)
+{
+	path_off(data, ARRAY_SIZE(path_nodes));
+}
+
 static int cam_get_device(struct cam *cam, const char *path, struct device **out)
 {
 	struct device_node *np = of_find_node_by_path(path);
@@ -817,9 +935,8 @@ static int cam_probe(struct platform_device *pdev)
 		.pd_flags = PD_FLAG_NO_DEV_LINK,
 	};
 	struct device *dev = &pdev->dev;
-	struct device_node *bus;
 	struct cam *cam;
-	int ret;
+	int i, ret;
 
 	cam = devm_kzalloc(dev, sizeof(*cam), GFP_KERNEL);
 	if (!cam)
@@ -846,39 +963,51 @@ static int cam_probe(struct platform_device *pdev)
 	MAP(cq, "sv-cq");
 	MAP(sv_in, "sv-inner");
 	MAP(dma_in, "sv-inner-dma");
-	GET(reset, devm_gpiod_get(dev, "reset", GPIOD_OUT_HIGH));
 	GET(analog, devm_gpiod_get(dev, "analog-enable", GPIOD_OUT_LOW));
-	GET(core, devm_gpiod_get(dev, "core-enable", GPIOD_OUT_LOW));
 	GET(dovdd, devm_regulator_get(dev, "dovdd"));
 	GET(afvdd, devm_regulator_get(dev, "afvdd"));
 	GET(pins, devm_pinctrl_get(dev));
-	GET(mclk_on, pinctrl_lookup_state(cam->pins, "mclk-active"));
-	GET(mclk_off, pinctrl_lookup_state(cam->pins, "mclk-idle"));
+	for (i = 0; i < ARRAY_SIZE(sensors); i++) {
+		GET(reset[i], devm_gpiod_get_index(dev, "reset", i, GPIOD_OUT_HIGH));
+		GET(core[i], devm_gpiod_get_index(dev, "core-enable", i, GPIOD_OUT_LOW));
+		GET(mclk_on[i], pinctrl_lookup_state(cam->pins,
+						     i ? "front-active" : "rear-active"));
+		GET(mclk_off[i], pinctrl_lookup_state(cam->pins,
+						      i ? "front-idle" : "rear-idle"));
+		/* Neither clock pin has to run between captures */
+		ret = pinctrl_select_state(cam->pins, cam->mclk_off[i]);
+		if (ret)
+			return ret;
+	}
 
 	cam->num_clks = devm_clk_bulk_get_all(dev, &cam->clks);
-	if (cam->num_clks < 2)
+	if (cam->num_clks < 3)
 		return dev_err_probe(dev, cam->num_clks < 0 ? cam->num_clks : -EINVAL,
 				     "clocks\n");
-	if (clk_get_rate(cam->clks[0].clk) != 24000000 ||
+	if (clk_get_rate(cam->clks[REAR].clk) != 24000000 ||
+	    clk_get_rate(cam->clks[FRONT].clk) != 24000000 ||
 	    regulator_get_voltage(cam->dovdd) != 1800000 ||
 	    regulator_get_voltage(cam->afvdd) != 2800000)
 		return dev_err_probe(dev, -ERANGE, "unexpected sensor clock or supply\n");
 
-	bus = of_parse_phandle(dev->of_node, "i2c-bus", 0);
-	cam->i2c = bus ? of_get_i2c_adapter_by_node(bus) : NULL;
-	of_node_put(bus);
-	if (!cam->i2c)
-		return -EPROBE_DEFER;
-	ret = devm_add_action_or_reset(dev, cam_put_i2c, cam->i2c);
-	if (ret)
-		return ret;
+	for (i = 0; i < ARRAY_SIZE(sensors); i++) {
+		struct device_node *bus = of_parse_phandle(dev->of_node, "i2c-bus", i);
+
+		cam->i2c[i] = bus ? of_get_i2c_adapter_by_node(bus) : NULL;
+		of_node_put(bus);
+		if (!cam->i2c[i])
+			return -EPROBE_DEFER;
+		ret = devm_add_action_or_reset(dev, cam_put_i2c, cam->i2c[i]);
+		if (ret)
+			return ret;
+	}
 	ret = devm_pm_domain_attach_list(dev, &pd_data, &cam->pds);
 	if (ret != ARRAY_SIZE(pd_names))
 		return dev_err_probe(dev, ret < 0 ? ret : -ENODEV, "power domains\n");
 
-	ret = cam_get_device(cam, "/soc/iommu@1e810000", &cam->iommu);
-	if (!ret)
-		ret = cam_get_device(cam, "/soc/video-codec@16000000", &cam->codec);
+	ret = cam_get_device(cam, "/soc/video-codec@16000000", &cam->codec);
+	for (i = 0; !ret && i < ARRAY_SIZE(path_nodes); i++)
+		ret = cam_get_device(cam, path_nodes[i], &cam->path[i]);
 	if (ret)
 		return ret;
 
@@ -888,19 +1017,26 @@ static int cam_probe(struct platform_device *pdev)
 	ret = dma_set_mask_and_coherent(dev, DMA_BIT_MASK(32));
 	if (ret)
 		return ret;
-	cam->cpu = dmam_alloc_coherent(dev, FRAME_SIZE + 2 * GUARD, &cam->bus, GFP_KERNEL);
+	cam->cpu = dmam_alloc_coherent(dev, BUF_SIZE, &cam->bus, GFP_KERNEL);
 	if (!cam->cpu)
 		return -ENOMEM;
-	if (upper_32_bits(cam->bus + FRAME_SIZE + 2 * GUARD))
+	if (upper_32_bits(cam->bus + BUF_SIZE))
 		return dev_err_probe(dev, -ERANGE, "buffer at %pad\n", &cam->bus);
 
 	cam->blob.data = cam->cpu + GUARD;
-	cam->blob.size = FRAME_SIZE;
+	cam->blob.size = FRAME_SIZE(&sensors[REAR]);
+	if (hold_path) {
+		ret = path_on(cam);
+		if (ret)
+			return ret;
+		ret = devm_add_action_or_reset(dev, cam_release_path, cam);
+		if (ret)
+			return ret;
+	}
 	cam->dir = debugfs_create_dir("tb375fc-camera", NULL);
 	debugfs_create_file("capture", 0200, cam->dir, cam, &capture_fops);
 	debugfs_create_blob("frame", 0400, cam->dir, &cam->blob);
-	dev_info(dev, "ready: %ux%u RAW10, stride %u, buffer %pad\n",
-		 WIDTH, HEIGHT, STRIDE, &cam->bus);
+	dev_info(dev, "ready: buffer %pad\n", &cam->bus);
 	return 0;
 }
 
@@ -952,6 +1088,7 @@ static void __exit cam_exit(void)
 
 module_init(cam_init);
 module_exit(cam_exit);
-MODULE_FIRMWARE(OV_TABLE);
+MODULE_FIRMWARE("lenovo/tb375fc/ov13b10-video.bin");
+MODULE_FIRMWARE("lenovo/tb375fc/sc820cs-video.bin");
 MODULE_LICENSE("GPL");
-MODULE_DESCRIPTION("TB375FC one-shot rear camera capture");
+MODULE_DESCRIPTION("TB375FC one-shot camera capture");

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-2.0-only
-"""Turn a packed RAW10 frame of the TB375FC rear camera into a PNG.
+"""Turn a packed RAW10 frame of a TB375FC camera into a PNG.
 
 usage: raw10.py frame.raw out.png [bayer] [lsb|mipi]
 bayer is the order of the first two rows, such as BGGR.
@@ -8,10 +8,12 @@ bayer is the order of the first two rows, such as BGGR.
 import struct, sys, zlib
 import numpy as np
 
-W, H, STRIDE = 4208, 3120, 5264
+# Rear and front, told apart by the size of the file
+MODES = {5264 * 3120: (4208, 3120, 5264), 4080 * 2448: (3264, 2448, 4080)}
 
 
 def unpack(data, layout):
+    W, H, STRIDE = MODES[len(data)]
     b = np.frombuffer(data, np.uint8).reshape(H, STRIDE)[:, :W * 10 // 8]
     b = b.reshape(H, -1, 5).astype(np.uint16)
     out = np.empty((H, W // 4, 4), np.uint16)

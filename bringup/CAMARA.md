@@ -863,6 +863,67 @@ cat /sys/kernel/debug/tb375fc-camera/frame > frame.raw
 python3 raw10.py frame.raw frame.png BGGR lsb
 ```
 
-`csi1_trim` se toma de los eFuses (`mtk-devinfo`, offset 0x1d8) y
-`arm_only=1` revisa todo sin prender el sensor. Falta el enfoque, la
-exposición automática y la interfaz V4L2.
+`csi_trim` se toma de los eFuses (`mtk-devinfo`) y
+`arm_only=1` revisa todo sin prender el sensor. Falta el enfoque y
+la interfaz V4L2.
+
+## Primera foto de la frontal (29 de diciembre de 2026)
+
+La SC820CS entregó un cuadro RAW10 completo de 3264x2448, con las 2448
+filas escritas, las zonas de guarda intactas y sin faults. El mismo
+módulo maneja las dos cámaras, de a una por vez, con el parámetro
+`sensor` (0 trasera, 1 frontal). No hizo falta otra imagen de arranque.
+
+- Recorrido: CSI0, SENINF 0, mux 0 y desde ahí igual que la trasera.
+  CSI0 lleva la misma configuración que CSI1, 0x8000 más abajo: cuatro
+  carriles, settle 40 y trail 64, según `sc820cs_get_csi_param`.
+- La tabla del sensor se extrae con
+  `scripts/extract-ov13b10-video.py --sensor sc820cs` y va en
+  `/lib/firmware/lenovo/tb375fc/sc820cs-video.bin`.
+- `csi_trim` recibe las dos palabras eFuse, offsets 0x1d4 y 0x1d8.
+- El orden de color BGGR es el que da tonos naturales. Falta
+  confirmarlo con una carta de color.
+
+## Capturas con la pantalla apagada (29 de diciembre de 2026)
+
+Con la pantalla apagada el DMA se trababa a las pocas capturas
+(`err=0x18001`, SRAM llena, ninguna fila escrita) y solo se recuperaba
+reiniciando. Las escrituras quedaban retenidas en el SMI common
+`1e80f000`. Con la pantalla encendida no pasaba, porque ella mantiene
+esos relojes.
+
+La causa era el orden: los relojes de los dos SMI common y del IOMMU
+de MDP deben estar encendidos antes de dar energía a la cámara y hasta
+después de quitársela. Impedir el reposo profundo de los procesadores
+no lo resolvía.
+
+| Módulo | Capturas con la pantalla apagada |
+| --- | --- |
+| Relojes tomados después de la energía | Se traba en la novena |
+| Lo mismo, sin reposo profundo | Se traba en la tercera |
+| Orden corregido, relojes fijos (`hold_path=Y`) | 50 de 50 |
+| Orden corregido, relojes solo al capturar | 100 de 100 |
+
+Las tandas son mitad frontal y mitad trasera. Las dos primeras de
+orden corregido evitaban además el reposo profundo; las últimas 50
+son del módulo final, sin esa opción. Si aun así se traba, el módulo
+deja todo encendido y pide reiniciar, porque cortar la energía con
+escrituras pendientes puede colgar el bus.
+
+## Exposición y ganancia
+
+`exposure` va en unidades del sensor y `gain` en 1/1024 (1024 es 1x),
+hasta 15,5x en la trasera y 16x en la frontal. En la frontal la
+ganancia va por pasos dobles en 0x3e08 y el resto en 0x3e07.
+
+[shot.py](camera-capture/shot.py) corre en la tablet, con el módulo
+cargado con `load.sh N`, y ajusta las dos cosas en unas tres tomas:
+
+```bash
+python3 shot.py rear foto.raw
+```
+
+Con poca luz las dos llegaron a la exposición máxima del modo, con
+ganancia 13,5x la frontal y 15,5x la trasera. Para más luz sin más
+ruido habría que alargar el cuadro. Falta el balance de blancos fijo
+por cámara y la corrección de sombreado del lente.

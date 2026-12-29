@@ -979,5 +979,26 @@ Las cámaras son de un solo programa a la vez. Si una aplicación tiene
 una abierta cuando arranca WirePlumber, PipeWire no las encuentra: hay
 que cerrarla y reiniciar `wireplumber`.
 
+### Reinicio con el decodificador de video
+
+La tablet se reinició al detener la cámara trasera, unos segundos después
+de abrir Firefox: `SError` en `sv_stop`, con CAMSV leyendo cero.
+
+El reloj `cam` (CLK_CFG_21, compuerta en el bit 7) no tiene compuerta en
+el driver de relojes. La maneja un votante de hardware compartido con el
+coprocesador de video. El arranque la deja abierta sin ningún voto y se
+cierra apenas se enciende el decodificador; medido con las cámaras
+apagadas, `00078109` pasa a `00078189` y queda así.
+
+El driver ahora vota por ese reloj antes de encender y lo suelta al
+final. Los registros salen de la tabla de `clk-mt6897.ko` de Lenovo: 0xd0
+pone el voto, 0xd4 lo quita y 0x1c68 lo confirma. Si el reloj no se abre,
+la captura falla con un error.
+
+Con 16 arranques del decodificador durante seis capturas de 150 cuadros,
+y con Firefox abriéndose durante otra de 540, no se perdió ningún cuadro
+y la compuerta siguió abierta. No quedó identificado qué programa
+encendió el decodificador antes del reinicio.
+
 Falta: datos de color y de ruido por sensor para libcamera, exposición
 más larga con poca luz y los 10 bits por píxel.

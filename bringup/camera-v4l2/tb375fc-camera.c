@@ -22,6 +22,7 @@
 #include <linux/io.h>
 #include <linux/iommu.h>
 #include <linux/iopoll.h>
+#include <linux/mfd/syscon.h>
 #include <linux/module.h>
 #include <linux/mutex.h>
 #include <linux/nvmem-consumer.h>
@@ -31,6 +32,7 @@
 #include <linux/platform_device.h>
 #include <linux/pm_domain.h>
 #include <linux/pm_runtime.h>
+#include <linux/regmap.h>
 #include <linux/regulator/consumer.h>
 #include <media/media-device.h>
 #include <media/v4l2-ctrls.h>
@@ -46,6 +48,14 @@
 #include "capture-data.h"
 
 #define DT_RAW10	0x2b
+
+/* The gate of the "cam" clock mux, and the votes that keep it open */
+#define TOP_CLK_CFG_21	0x160
+#define HWV_CAM_SET	0xd0
+#define HWV_CAM_CLR	0xd4
+#define HWV_CAM_DONE	0x1c68
+#define CAM_MUX_PDN	BIT(7)
+
 /* The slot Android uses, and log2 of the 8 pixels per clock it takes */
 #define TAG		2
 #define PIX_MODE	3
@@ -276,6 +286,7 @@ struct cam {
 	struct pinctrl_state *mclk_on[2], *mclk_off[2];
 	u32 trim[2];			/* termination, from the eFuses */
 	int irq[3];
+	struct regmap *hwv, *topckgen;
 	struct device *path[3];		/* the way to memory, see path_nodes */
 	struct device *codec;		/* a user of the IOMMU's page table */
 	bool stuck;			/* left powered with writes pending */
@@ -944,14 +955,49 @@ static int path_on(struct cam *cam)
 	return 0;
 }
 
+/*
+ * The clock driver has no gate for this mux: a hardware voter shared with the
+ * video coprocessor drives it. The bootloader leaves it open without a vote,
+ * and it closes as soon as the video decoder powers up. With the engine
+ * running that means a bus error at the next access to its registers.
+ */
+static void clock_unvote(struct cam *cam)
+{
+	regmap_write(cam->hwv, HWV_CAM_CLR, CAM_MUX_PDN);
+}
+
+static int clock_vote(struct cam *cam)
+{
+	u32 val;
+	int ret;
+
+	regmap_write(cam->hwv, HWV_CAM_SET, CAM_MUX_PDN);
+	ret = regmap_read_poll_timeout(cam->hwv, HWV_CAM_SET, val,
+				       val & CAM_MUX_PDN, 5, 10000);
+	if (!ret)
+		ret = regmap_read_poll_timeout(cam->hwv, HWV_CAM_DONE, val,
+					       val & CAM_MUX_PDN, 5, 10000);
+	if (!ret)
+		ret = regmap_read_poll_timeout(cam->topckgen, TOP_CLK_CFG_21, val,
+					       !(val & CAM_MUX_PDN), 5, 10000);
+	if (ret) {
+		dev_err(cam->dev, "the voter did not open the camera clock: %d\n", ret);
+		clock_unvote(cam);
+	}
+	return ret;
+}
+
 static int stream_start(struct cam *cam)
 {
 	struct camera *c = &cam->cameras[cam->n];
 	int i, up, ret;
 
-	ret = path_on(cam);
+	ret = clock_vote(cam);
 	if (ret)
 		return ret;
+	ret = path_on(cam);
+	if (ret)
+		goto vote;
 	for (up = 0; up < cam->pds->num_pds; up++) {
 		ret = pm_runtime_resume_and_get(cam->pds->pd_devs[up]);
 		if (ret < 0)
@@ -1013,6 +1059,8 @@ domains:
 	while (--up >= 0)
 		pm_runtime_put_sync_suspend(cam->pds->pd_devs[up]);
 	path_off(cam, ARRAY_SIZE(path_nodes));
+vote:
+	clock_unvote(cam);
 	return ret;
 }
 
@@ -1053,6 +1101,7 @@ static void stream_stop(struct cam *cam)
 	for (i = cam->pds->num_pds - 1; i >= 0; i--)
 		pm_runtime_put_sync_suspend(cam->pds->pd_devs[i]);
 	path_off(cam, ARRAY_SIZE(path_nodes));
+	clock_unvote(cam);
 }
 
 /* ---- buffer queue ---- */
@@ -1708,6 +1757,8 @@ static int cam_probe(struct platform_device *pdev)
 	GET(dovdd, devm_regulator_get(dev, "dovdd"));
 	GET(afvdd, devm_regulator_get(dev, "afvdd"));
 	GET(pins, devm_pinctrl_get(dev));
+	GET(hwv, syscon_regmap_lookup_by_compatible("mediatek,mt6897-hwv"));
+	GET(topckgen, syscon_regmap_lookup_by_compatible("mediatek,mt6897-topckgen"));
 	for (i = 0; i < ARRAY_SIZE(sensors); i++) {
 		GET(reset[i], devm_gpiod_get_index(dev, "reset", i, GPIOD_OUT_HIGH));
 		GET(core[i], devm_gpiod_get_index(dev, "core-enable", i, GPIOD_OUT_LOW));

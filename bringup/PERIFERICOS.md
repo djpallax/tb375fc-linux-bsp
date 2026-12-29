@@ -409,6 +409,28 @@ también pasó sobre un DTB de prueba con las tres reservas de Lineage.
 Su resultado positivo comprueba el mapa fijo, no el estado del
 firmware ni su autorización para arrancar SCP.
 
+#### Reservas del slot A en la imagen de Arch
+
+El 29 de diciembre de 2026 se comparó el DTB incluido en la imagen EFI
+de Arch con el que usa LineageOS desde A. El de Arch conservaba las
+reservas de LK B, pero GRUB está en `boot_a` y arranca con LK A. Once
+zonas que LK A reserva, 60 MiB en total, figuraban como RAM común:
+SCP, VCP (`0xbeb00000`), APU, ADSP, CCU y tablas de la GPU. La reserva
+anterior de VCP en `0xbf600000` quedaba dentro del firmware del SCP.
+No se había registrado ningún fallo atribuible a esto.
+
+`scripts/merge-lk-reservations.py` agrega las reservas que faltan a
+partir del FDT privado del slot. Para esta unidad se usó con
+`--drop mblock-33-me_vcp_reserved@bf600000`. La imagen se volvió a
+enlazar con ese DTB y arrancó. Linux dejó las once zonas fuera de su
+RAM y `check-scp-layout.py` aprobó el DTB. Wi-Fi, GPU, la salida de
+audio y la decodificación VP9 por VCP funcionaron, sin errores de
+kernel nuevos respecto del arranque anterior.
+
+`expdb` muestra que LK A carga y valida el firmware del SCP antes de
+entrar a UEFI. Esa lectura corresponde a arranques de LineageOS con el
+mismo `boot_a`.
+
 El análisis del `vendor.img` de Lineage confirmó que `libgf_hal.so`
 usa `/dev/goodix_fp` y que su biblioteca cliente `libgf_ca.so`
 usa `/dev/teei_fp`. El registro de arranque confirma que

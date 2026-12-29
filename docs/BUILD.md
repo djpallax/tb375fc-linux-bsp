@@ -28,6 +28,10 @@ private FDT from the target device and validate the handoff against that
 firmware and slot. A mismatched profile can boot without touch or radios.
 Check the [recovery investigation](history/RESTORE.md).
 
+LK A and LK B reserve different addresses. If the image is started by the
+other slot, add the missing ranges to its embedded DTB with
+[merge-lk-reservations.py](../scripts/merge-lk-reservations.py) and relink.
+
 Keep the output outside the repository. Set LK_FDT, ARCHROOT_PARTUUID and
 OUT to local values, with OUT a new directory. This builds an unsigned boot
 container and matching modules. It does not install them.

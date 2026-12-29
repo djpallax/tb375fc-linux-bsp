@@ -965,6 +965,19 @@ Instalación en la tablet:
 | `tb375fc-camera.conf` | `/etc/modules-load.d/` |
 | `70-tb375fc-camera.rules` | `/etc/udev/rules.d/` |
 
+### Navegador
+
+Con `pipewire-libcamera` 1.6.12 PipeWire ofrece las dos cámaras. Pide la
+misma versión exacta de los demás paquetes de PipeWire. Firefox las usa
+con `media.webrtc.camera.allow-pipewire`, que va en
+`/usr/lib/firefox/defaults/pref/`
+([tb375fc-camera.js](camera-v4l2/tb375fc-camera.js)). En una página de
+prueba, a 1280x720, la trasera dio 29,6 cuadros por segundo y la frontal
+28,2.
+
+Las cámaras son de un solo programa a la vez. Si una aplicación tiene
+una abierta cuando arranca WirePlumber, PipeWire no las encuentra: hay
+que cerrarla y reiniciar `wireplumber`.
+
 Falta: datos de color y de ruido por sensor para libcamera, exposición
-más larga con poca luz, los 10 bits por píxel y PipeWire para el
-navegador (paquete `pipewire-libcamera`).
+más larga con poca luz y los 10 bits por píxel.

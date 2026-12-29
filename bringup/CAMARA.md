@@ -825,3 +825,44 @@ restauró el kernel estable. Queda revisar el encaminamiento
 de LARB20 y el mapeo que lee el OVL derecho. La dependencia
 SMI unificada de v2 se usó para comprobar el probe del driver,
 y la prueba visual impide adoptarla como configuración estable.
+
+## Primera foto de la trasera (29 de diciembre de 2026)
+
+La OV13B10 entregó un cuadro RAW10 completo de 4208x3120 en Arch
+7.3.6, con las 3120 filas escritas, sin faults y con las zonas de
+guarda intactas. La escena se reconoce. Sale algo desenfocada porque
+el motor del lente no se maneja. CAMSV0 se programa directamente,
+sin la cola de comandos del firmware de Android.
+
+Recorrido: CSI1, SENINF 2, mux 0, cam-mux 2, CAMSV0 slot 2, buffer
+contiguo debajo de 4 GiB. El módulo está en
+[camera-capture](camera-capture/tb375fc-camera-capture.c) y las piezas
+que deben existir al arrancar, en [camera.dtsi](camera.dtsi).
+
+Lo que hubo que resolver:
+
+- **Pantalla negra.** Con los dominios de cámara dentro del
+  controlador de energía principal, su probe esperaba al regulador
+  de `cam-main` y empezaba de nuevo. El reintento apagaba y prendía
+  la pantalla y se perdía la configuración del bootloader: el OVL
+  leía a través de los IOMMU y daba faults. Ahora la cámara tiene un
+  controlador propio y la pantalla arranca bien. `MM_INFRA` queda en
+  el principal, así que el módulo también lo mantiene encendido.
+- **Buffer sin tocar.** Las escrituras de LARB14 pasan por el IOMMU
+  `1e810000` aunque `MMU_EN` lea 0. El módulo mapea el buffer durante
+  la captura, con IOVA igual a la dirección física, en la tabla que
+  usa el decodificador de video. Antes comprueba que esté libre.
+- **Cuatro píxeles buenos y cuatro en cero.** SENINF debe enviar
+  8 píxeles por ciclo (`pix_mode=3`), que es lo que toma CAMSV0.
+
+Uso, con el módulo cargado:
+
+```bash
+echo 1 > /sys/kernel/debug/tb375fc-camera/capture
+cat /sys/kernel/debug/tb375fc-camera/frame > frame.raw
+python3 raw10.py frame.raw frame.png BGGR lsb
+```
+
+`csi1_trim` se toma de los eFuses (`mtk-devinfo`, offset 0x1d8) y
+`arm_only=1` revisa todo sin prender el sensor. Falta el enfoque, la
+exposición automática y la interfaz V4L2.

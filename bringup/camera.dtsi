@@ -1,0 +1,146 @@
+// SPDX-License-Identifier: (GPL-2.0-only OR BSD-2-Clause)
+/*
+ * Camera power, clocks, rails and I2C on top of the installed TB375FC tree.
+ * The power domains are only read when their controller probes, so they have
+ * to be here. The sensor and the receiver are added later by an overlay,
+ * through the labels exported in __symbols__.
+ */
+topckgen: &{/soc/clock-controller@10000000} { };
+vlpckgen: &{/soc/clock-controller@1c013000} { };
+
+&{/soc} {
+	camera_main_clk: clock-controller@1a000000 {
+		compatible = "mediatek,mt6897-camsys-main", "syscon";
+		reg = <0 0x1a000000 0 0x1000>;
+		#clock-cells = <1>;
+	};
+
+	camera_vcore_clk: clock-controller@1b204000 {
+		compatible = "mediatek,mt6897-camsys-vcore", "syscon";
+		reg = <0 0x1b204000 0 0x1000>;
+		#clock-cells = <1>;
+	};
+};
+
+camera_vmm: &{/soc/spmi-arbiter@1cc00000/spmi@4000/pmic@6/regulators/vbuck1} { };
+
+&{/soc/spmi-arbiter@1cc00000/spmi@4000/pmic@5/regulators@30} {
+	camera_dovdd: vsim2 {
+		regulator-name = "camera-dovdd";
+		regulator-min-microvolt = <1800000>;
+		regulator-max-microvolt = <1800000>;
+		regulator-enable-ramp-delay = <680>;
+	};
+
+	camera_afvdd: vibr {
+		regulator-name = "camera-afvdd";
+		regulator-min-microvolt = <2800000>;
+		regulator-max-microvolt = <2800000>;
+	};
+};
+
+scpsys: &{/soc/syscon@1c001000/power-controller} { };
+
+/*
+ * Camera domains need a regulator that probes late. In the main controller
+ * that made its probe start over, which switched the display off and on and
+ * lost the setup left by the bootloader: black screen. All of these are off
+ * at boot, so a controller of their own may retry without touching anything.
+ * MM_INFRA, their parent, stays in the main one: users have to hold it too.
+ */
+&{/soc/syscon@1c001000} {
+	camera_scpsys: power-controller-camera {
+		compatible = "mediatek,mt6897-power-controller";
+		access-controllers = <0x70 0x71>;
+		mediatek,hardware-voter = <0x2c>;
+		#address-cells = <1>;
+		#size-cells = <0>;
+		#power-domain-cells = <1>;
+
+		power-domain@10 {
+			reg = <16>;
+			#address-cells = <1>;
+			#size-cells = <0>;
+			#power-domain-cells = <1>;
+			clocks = <&camera_vcore_clk 0>;
+			clock-names = "cam-vcore-0";
+
+			power-domain@11 {
+				reg = <17>;
+				#power-domain-cells = <0>;
+				domain-supply = <&camera_vmm>;
+				clocks = <&topckgen 80>,
+					 <&camera_main_clk 7>, <&camera_main_clk 8>,
+					 <&camera_main_clk 10>, <&camera_main_clk 9>,
+					 <&camera_main_clk 3>, <&camera_main_clk 4>,
+					 <&camera_main_clk 5>, <&camera_main_clk 6>;
+				clock-names = "cam", "cam-main-0", "cam-main-1",
+					      "cam-main-2", "cam-main-3", "cam-main-4",
+					      "cam-main-5", "cam-main-6", "cam-main-7";
+			};
+		};
+
+		power-domain@1e {
+			reg = <30>;
+			#power-domain-cells = <0>;
+		};
+	};
+};
+
+pio: &{/soc/pinctrl@10005000} {
+	camera_rear_bus: camera-rear-i2c {
+		pins {
+			pinmux = <0x9101 0x9201>;
+		};
+	};
+
+	camera_front_bus: camera-front-i2c {
+		pins {
+			pinmux = <0x9b01 0x9c01>;
+		};
+	};
+
+	camera_rear_clock: camera-rear-clock {
+		pins {
+			pinmux = <0x7c01>;
+			drive-strength = <6>;
+		};
+	};
+
+	camera_rear_idle: camera-rear-idle {
+		pins {
+			pinmux = <0x7c00>;
+			output-low;
+		};
+	};
+
+	camera_front_clock: camera-front-clock {
+		pins {
+			pinmux = <0x7e01>;
+			drive-strength = <2>;
+		};
+	};
+
+	camera_front_idle: camera-front-idle {
+		pins {
+			pinmux = <0x7e00>;
+			output-low;
+		};
+	};
+};
+
+&{/soc/clock-controller@11cc4000} { status = "okay"; };
+
+i2c4: &{/soc/i2c@11b71000} {
+	pinctrl-names = "default";
+	pinctrl-0 = <&camera_rear_bus>;
+	clock-frequency = <1000000>;
+	status = "okay";
+};
+
+i2c9: &{/soc/i2c@11cc1000} {
+	pinctrl-names = "default";
+	pinctrl-0 = <&camera_front_bus>;
+	clock-frequency = <400000>;
+	status = "okay";
+};

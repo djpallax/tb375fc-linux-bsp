@@ -728,7 +728,7 @@ llega una sola vez por arranque del SCP.
 En el primer reinicio el controlador liberó el SCP y recibió READY, pero
 abandonó porque el núcleo no aceptó en 20 ms el pedido de mantenerse
 despierto. El límite pasó a 1 s, el del controlador de Lenovo. Con eso
-los sensores respondieron sin reiniciar. Falta repetir el inicio desde
-cero con el nuevo límite, y probar la suspensión. El
+los sensores respondieron sin reiniciar, y en el arranque siguiente el
+servicio inició el SCP desde cero en 2 s. Falta probar la suspensión. El
 servicio deja una marca en `/var/lib/tb375fc/sensors-starting` mientras
 arranca; si el equipo se cuelga ahí, el siguiente arranque lo omite.

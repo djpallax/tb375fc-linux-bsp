@@ -96,6 +96,12 @@ SPDX-FileCopyrightText = ["2026 TB375FC contributors", "2026 buntOS contributors
 SPDX-License-Identifier = "BSD-3-Clause-Clear"
 
 [[annotations]]
+path = ["kernel/patches/7.3.6/0005-ASoC-mt6368-wait-for-the-microphones-to-settle.patch"]
+precedence = "override"
+SPDX-FileCopyrightText = ["2026 TB375FC contributors", "2026 buntOS contributors", "Linux contributors listed in the source files and provenance/buntos.tsv"]
+SPDX-License-Identifier = "GPL-2.0-only"
+
+[[annotations]]
 path = ["kernel/tb375fc-efi-kernel.patch"]
 precedence = "override"
 SPDX-FileCopyrightText = ["2026 TB375FC contributors", "2026 buntOS contributors", "Linux contributors listed in the source files and provenance/buntos.tsv"]

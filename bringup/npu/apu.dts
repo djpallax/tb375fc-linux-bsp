@@ -1,0 +1,15 @@
+// SPDX-License-Identifier: GPL-2.0-only
+/dts-v1/;
+/plugin/;
+
+&{/soc} {
+	apu@190e1000 {
+		compatible = "lenovo,tb375fc-apu";
+		reg = <0 0x190e1000 0 0x1000>,
+		      <0 0x190f0000 0 0x1000>,
+		      <0 0x19010000 0 0x1000>,
+		      <0 0x19015000 0 0x1000>;
+		reg-names = "mbox", "rpc", "iommu0", "iommu1";
+		interrupts = <0 636 4 0>;
+	};
+};

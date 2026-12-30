@@ -91,8 +91,8 @@ sesión larga ni un ambiente caluroso.
 
 ## NPU
 
-Ejecuta trabajos con una sonda de laboratorio, sin controlador de uso
-diario: ver [NPU.md](NPU.md).
+Ejecuta trabajos con un módulo experimental, sin aplicaciones que lo usen
+todavía: ver [NPU.md](NPU.md).
 
 ## Reposo
 

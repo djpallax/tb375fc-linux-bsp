@@ -1,0 +1,13 @@
+[Unit]
+Description=TB375FC power profiles
+After=tb375fc-gpu.service
+
+[Service]
+Type=dbus
+BusName=org.freedesktop.UPower.PowerProfiles
+ExecStart=/usr/local/bin/tb375fc-power --serve
+Restart=on-failure
+StateDirectory=tb375fc-power
+
+[Install]
+WantedBy=multi-user.target

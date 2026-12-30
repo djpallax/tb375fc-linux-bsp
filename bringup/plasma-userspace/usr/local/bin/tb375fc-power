@@ -1,0 +1,311 @@
+#!/usr/bin/python3
+"""Power profiles for the TB375FC, on the interface of power-profiles-daemon.
+
+Plasma shows them in its battery applet. Run without arguments by systemd;
+"tb375fc-power [PROFILE]" reads or changes the profile from a terminal.
+"""
+import os
+import sys
+import time
+
+import dbus
+import dbus.mainloop.glib
+import dbus.service
+from gi.repository import GLib
+
+NAMES = (("org.freedesktop.UPower.PowerProfiles",
+          "/org/freedesktop/UPower/PowerProfiles"),
+         ("net.hadess.PowerProfiles", "/net/hadess/PowerProfiles"))
+PROPS = "org.freedesktop.DBus.Properties"
+STATE = "/var/lib/tb375fc-power/profile"
+CPUFREQ = "/sys/devices/system/cpu/cpufreq"
+GPU = "/sys/class/devfreq/13000000.gpu"
+COOLING = "/sys/class/thermal"
+DEFAULT = "balanced"
+
+# Highest CPU frequency in kHz for cpu0-3, cpu4-6 and cpu7, and GPU in Hz
+LIMITS = {
+    "power-saver": ((1600000, 1500000, 1500000), 443000000),
+    "balanced": ((1800000, 2100000, 2200000), 701000000),
+    "performance": ((2200000, 3200000, 3350000), 1400000000),
+}
+
+# Heat cuts the limits to those of a lower profile, whatever was chosen. The
+# kernel also starts at 85 degrees in the chip, but one step at a time. For the
+# battery, Lenovo reduces the charge at 45 degrees and stops it at 50.
+CUTS = ("balanced", "power-saver")
+CHIP = ((85000, 90000), 72000)  # where each cut starts, and all end
+BATTERY = ((43000, 48000), 40000)
+# Seconds a cut lasts at least. It doubles if the heat returns at once, so that
+# a game settles at one speed
+HOLD = (15, 240)
+
+
+def write(path, value):
+    try:
+        with open(path, "w") as f:
+            f.write(str(value))
+    except OSError as e:
+        print(f"{path}: {e}", file=sys.stderr)
+
+
+def apply(profile, cut):
+    cpus, gpu = LIMITS[profile]
+    if cut:
+        cut_cpus, cut_gpu = LIMITS[CUTS[cut - 1]]
+        cpus = tuple(map(min, cpus, cut_cpus))
+        gpu = min(gpu, cut_gpu)
+    for policy, limit in zip((0, 4, 7), cpus):
+        write(f"{CPUFREQ}/policy{policy}/scaling_max_freq", limit)
+    write(f"{GPU}/max_freq", gpu)
+
+
+def throttled():
+    """Is the thermal protection lowering a frequency right now?"""
+    for name in os.listdir(COOLING):
+        if name.startswith("cooling_device"):
+            try:
+                with open(f"{COOLING}/{name}/cur_state") as f:
+                    if int(f.read()):
+                        return True
+            except (OSError, ValueError):
+                pass
+    return False
+
+
+def sensors():
+    """The zones of the CPU, its cache and the GPU, and the battery's."""
+    chip, battery = [], []
+    for name in os.listdir(COOLING):
+        if name.startswith("thermal_zone"):
+            with open(f"{COOLING}/{name}/type") as f:
+                kind = f.read()
+            if kind.startswith(("cpu", "dsu", "gpu")):
+                chip.append(f"{COOLING}/{name}/temp")
+            elif kind.startswith("mm8013"):
+                battery.append(f"{COOLING}/{name}/temp")
+    return chip, battery
+
+
+def hottest(paths):
+    values = [0]
+    for path in paths:
+        try:
+            with open(path) as f:
+                values.append(int(f.read()))
+        except (OSError, ValueError):  # the GPU's fail while it is off
+            pass
+    return max(values)
+
+
+def next_cut(cut, temp, limits):
+    starts, end = limits
+    if temp < end:
+        return 0
+    return max(cut, sum(temp >= start for start in starts))
+
+
+class Profiles:
+    """The state, shared by the objects at both names."""
+
+    def __init__(self, bus):
+        self.bus = bus
+        self.selected = DEFAULT
+        try:
+            with open(STATE) as f:
+                saved = f.read().strip()
+            if saved in LIMITS:
+                self.selected = saved
+        except OSError:
+            pass
+        self.holds = {}
+        self.cookie = 0
+        self.degraded = ""
+        self.objects = []
+        self.chip, self.battery = sensors()
+        self.cuts = [0, 0]
+        self.cut = 0
+        self.until = 0
+        self.hold = HOLD[0]
+        apply(self.active, 0)
+        self.watch_heat()
+
+    @property
+    def active(self):
+        """A program may hold a profile; saving wins over performance."""
+        held = {h["Profile"] for h in self.holds.values()}
+        for profile in ("power-saver", "performance"):
+            if profile in held:
+                return profile
+        return self.selected
+
+    def changed(self, *names):
+        for o in self.objects:
+            o.PropertiesChanged(o.iface, {n: o.props()[n] for n in names}, [])
+
+    def select(self, profile):
+        if profile not in LIMITS:
+            raise dbus.exceptions.DBusException(
+                f"unknown profile {profile}",
+                name="org.freedesktop.DBus.Error.InvalidArgs")
+        for cookie in list(self.holds):
+            self.release(cookie, update=False)
+        self.selected = profile
+        os.makedirs(os.path.dirname(STATE), exist_ok=True)
+        write(STATE, profile)
+        self.update()
+
+    def watch_heat(self):
+        chip, battery = hottest(self.chip), hottest(self.battery)
+        self.cuts = [next_cut(self.cuts[0], chip, CHIP),
+                     next_cut(self.cuts[1], battery, BATTERY)]
+        cut = max(self.cuts)
+        now = time.monotonic()
+        if cut > self.cut or (cut < self.cut and now >= self.until):
+            print(f"chip {chip // 1000} C, battery {battery // 1000} C: "
+                  f"cut {self.cut} -> {cut}", flush=True)
+            if cut > self.cut:
+                again = now < self.until + 2 * HOLD[0]
+                self.hold = min(self.hold * 2, HOLD[1]) if again else HOLD[0]
+                self.until = now + self.hold
+            else:
+                self.until = now
+            self.cut = cut
+            apply(self.active, cut)
+        self.check()
+        GLib.timeout_add(500 if chip > 60000 else 3000, self.watch_heat)
+        return False
+
+    def update(self):
+        apply(self.active, self.cut)
+        self.check()
+        self.changed("ActiveProfile", "ActiveProfileHolds")
+
+    def check(self):
+        now = ("high-operating-temperature"
+               if self.cut or (self.active == "performance" and throttled())
+               else "")
+        if now != self.degraded:
+            self.degraded = now
+            self.changed("PerformanceDegraded")
+
+    def hold(self, profile, reason, app, sender):
+        if profile not in ("power-saver", "performance"):
+            raise dbus.exceptions.DBusException(
+                "only power-saver and performance can be held",
+                name="org.freedesktop.DBus.Error.InvalidArgs")
+        self.cookie += 1
+        cookie = self.cookie
+        watch = self.bus.watch_name_owner(
+            sender, lambda owner: owner or self.release(cookie))
+        self.holds[cookie] = {"Profile": profile, "Reason": reason,
+                              "ApplicationId": app, "watch": watch}
+        self.update()
+        return cookie
+
+    def release(self, cookie, update=True):
+        hold = self.holds.pop(cookie, None)
+        if not hold:
+            return
+        hold["watch"].cancel()
+        for o in self.objects:
+            o.ProfileReleased(cookie)
+        if update:
+            self.update()
+
+
+def make_class(iface):
+    class Object(dbus.service.Object):
+        def __init__(self, bus, path, state):
+            super().__init__(bus, path)
+            self.iface = iface
+            self.state = state
+
+        def props(self):
+            s = self.state
+            return {
+                "ActiveProfile": s.active,
+                "PerformanceInhibited": "",
+                "PerformanceDegraded": s.degraded,
+                "Profiles": dbus.Array(
+                    [dbus.Dictionary({"Profile": p, "Driver": "tb375fc",
+                                      "CpuDriver": "tb375fc"},
+                                     signature="sv") for p in LIMITS],
+                    signature="a{sv}"),
+                "Actions": dbus.Array([], signature="s"),
+                "ActiveProfileHolds": dbus.Array(
+                    [dbus.Dictionary({k: v for k, v in h.items()
+                                      if k != "watch"}, signature="sv")
+                     for h in s.holds.values()], signature="a{sv}"),
+                "Version": "0.30",
+            }
+
+        @dbus.service.method(PROPS, in_signature="ss", out_signature="v")
+        def Get(self, _iface, name):
+            try:
+                return self.props()[name]
+            except KeyError:
+                raise dbus.exceptions.DBusException(
+                    name, name="org.freedesktop.DBus.Error.UnknownProperty")
+
+        @dbus.service.method(PROPS, in_signature="s", out_signature="a{sv}")
+        def GetAll(self, _iface):
+            return self.props()
+
+        @dbus.service.method(PROPS, in_signature="ssv")
+        def Set(self, _iface, name, value):
+            if name != "ActiveProfile":
+                raise dbus.exceptions.DBusException(
+                    name, name="org.freedesktop.DBus.Error.PropertyReadOnly")
+            self.state.select(str(value))
+
+        @dbus.service.signal(PROPS, signature="sa{sv}as")
+        def PropertiesChanged(self, _iface, changed, invalidated):
+            pass
+
+        @dbus.service.method(iface, in_signature="sss", out_signature="u",
+                             sender_keyword="sender")
+        def HoldProfile(self, profile, reason, app, sender=None):
+            return dbus.UInt32(self.state.hold(str(profile), str(reason),
+                                               str(app), sender))
+
+        @dbus.service.method(iface, in_signature="u")
+        def ReleaseProfile(self, cookie):
+            self.state.release(int(cookie))
+
+        @dbus.service.signal(iface, signature="u")
+        def ProfileReleased(self, cookie):
+            pass
+
+    return Object
+
+
+def serve():
+    dbus.mainloop.glib.DBusGMainLoop(set_as_default=True)
+    bus = dbus.SystemBus()
+    state = Profiles(bus)
+    names = []
+    for iface, path in NAMES:
+        state.objects.append(make_class(iface)(bus, path, state))
+        names.append(dbus.service.BusName(iface, bus, do_not_queue=True))
+    GLib.MainLoop().run()
+
+
+def client(args):
+    iface, path = NAMES[0]
+    props = dbus.Interface(dbus.SystemBus().get_object(iface, path), PROPS)
+    if args:
+        if args[0] not in LIMITS:
+            sys.exit("profiles: " + ", ".join(LIMITS))
+        props.Set(iface, "ActiveProfile", args[0])
+    print(props.Get(iface, "ActiveProfile"))
+
+
+if __name__ == "__main__":
+    if sys.argv[1:] == ["--serve"]:
+        serve()
+    else:
+        try:
+            client(sys.argv[1:])
+        except dbus.exceptions.DBusException as e:
+            sys.exit(e.get_dbus_message())

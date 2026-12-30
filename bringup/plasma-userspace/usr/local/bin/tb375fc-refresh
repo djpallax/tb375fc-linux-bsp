@@ -16,9 +16,12 @@ stdbuf -oL dbus-monitor --session --profile \
     "type='signal',interface='org.freedesktop.DBus',member='NameOwnerChanged',arg0namespace='org.mpris.MediaPlayer2'" \
     >"$TB375FC_REFRESH_EVENTS" &
 monitor_pid=$!
+gdbus monitor --system --dest org.freedesktop.UPower.PowerProfiles \
+    >"$TB375FC_REFRESH_EVENTS" 2>/dev/null &
+power_pid=$!
 cleanup() {
-    kill "$idle_pid" "$monitor_pid" 2>/dev/null || :
-    wait "$idle_pid" "$monitor_pid" 2>/dev/null || :
+    kill "$idle_pid" "$monitor_pid" "$power_pid" 2>/dev/null || :
+    wait "$idle_pid" "$monitor_pid" "$power_pid" 2>/dev/null || :
     rm -f -- "$TB375FC_REFRESH_IDLE" "$TB375FC_REFRESH_EVENTS"
     rmdir "$state_dir"
 }
@@ -42,12 +45,20 @@ media_is_playing() {
     return 1
 }
 
+saving_power() {
+    [[ $(busctl --system get-property org.freedesktop.UPower.PowerProfiles \
+        /org/freedesktop/UPower/PowerProfiles org.freedesktop.UPower.PowerProfiles \
+        ActiveProfile 2>/dev/null) == 's "power-saver"' ]]
+}
+
 applied=
 while kill -0 "$idle_pid" "$monitor_pid" 2>/dev/null; do
     if media_is_playing; then
         rate=60
     elif [[ -e "$TB375FC_REFRESH_IDLE" ]]; then
         rate=30
+    elif saving_power; then
+        rate=60
     else
         rate=120
     fi

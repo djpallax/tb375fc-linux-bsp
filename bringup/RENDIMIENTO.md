@@ -42,6 +42,47 @@ El DTB va dentro de `Image`. En la tablet se cambió solo ese valor en
 la imagen que ya usaba, sin recompilar; la anterior quedó como
 `/boot/tb375fc-efi/Image.camera`.
 
+## Modos de energía
+
+[`tb375fc-power`](plasma-userspace/usr/local/bin/tb375fc-power) ofrece la
+interfaz de `power-profiles-daemon`, así que Plasma muestra los tres modos
+en el ícono de batería. La elección se conserva al reiniciar. Desde una
+terminal: `tb375fc-power [power-saver|balanced|performance]`.
+
+| Modo | cpu0–3 / cpu4–6 / cpu7 | GPU | Pantalla en uso |
+| --- | --- | --- | --- |
+| Máximo | 2200 / 3200 / 3350 MHz | 1400 MHz | 120 Hz |
+| Equilibrado | 1800 / 2100 / 2200 MHz | 701 MHz | 120 Hz |
+| Ahorro | 1600 / 1500 / 1500 MHz | 443 MHz | 60 Hz |
+
+Son topes: en reposo las frecuencias bajan igual en los tres.
+
+### Recorte por temperatura
+
+El kernel baja la velocidad desde 85 °C, de a un escalón, y llegó a 95 °C
+con todo a fondo. El servicio recorta de una vez, sea cual sea el modo:
+
+| Sensor | Límites de equilibrado | Límites de ahorro | Vuelve |
+| --- | --- | --- | --- |
+| Chip | 85 °C | 90 °C | bajo 72 °C |
+| Batería | 43 °C | 48 °C | bajo 40 °C |
+
+Los de batería quedan por debajo de los de fábrica, que reducen la carga a
+los 45 °C y la cortan a los 50 °C. Un recorte dura 15 s como mínimo, y el
+doble cada vez que el calor vuelve enseguida, hasta 4 minutos.
+
+CPU y GPU a fondo durante 60 s, con el USB conectado y el recorte activo:
+
+| Modo | sysbench | glmark2 `terrain` 1080p | Chip |
+| --- | --- | --- | --- |
+| Máximo | 12333 | 76 FPS | 87 °C |
+| Equilibrado | 12080 | 75 FPS | 79 °C |
+| Ahorro | 9307 | 50 FPS | 60 °C |
+
+Con carga sostenida, el máximo casi no rinde más que el equilibrado; sirve
+para esfuerzos cortos. La batería no pasó de 30,5 °C, pero no se probó una
+sesión larga ni un ambiente caluroso.
+
 ## NPU
 
 No hay controlador. `CONFIG_DRM_ACCEL` está desactivado y Linux no trae

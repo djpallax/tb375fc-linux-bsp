@@ -98,11 +98,12 @@ def hottest(paths):
     return max(values)
 
 
-def next_cut(cut, temp, limits):
+def next_cut(cut, temp, limits, top):
+    """The cut a sensor asks for, up to top."""
     starts, end = limits
     if temp < end:
         return 0
-    return max(cut, sum(temp >= start for start in starts))
+    return max(cut, min(top, sum(temp >= start for start in starts)))
 
 
 class Profiles:
@@ -157,9 +158,12 @@ class Profiles:
 
     def watch_heat(self):
         chip, battery = hottest(self.chip), hottest(self.battery)
-        self.cuts = [next_cut(self.cuts[0], chip, CHIP),
-                     next_cut(self.cuts[1], battery, BATTERY)]
-        cut = max(self.cuts)
+        # One level at a time: at full speed the chip gains 20 degrees in half
+        # a second, but the first cut is usually enough
+        top = min(self.cut + 1, len(CUTS))
+        self.cuts = [next_cut(self.cuts[0], chip, CHIP, top),
+                     next_cut(self.cuts[1], battery, BATTERY, top)]
+        cut = max(max(self.cuts), self.cut - 1)
         now = time.monotonic()
         if cut > self.cut or (cut < self.cut and now >= self.until):
             print(f"chip {chip // 1000} C, battery {battery // 1000} C: "
@@ -169,7 +173,7 @@ class Profiles:
                 self.hold = min(self.hold * 2, HOLD[1]) if again else HOLD[0]
                 self.until = now + self.hold
             else:
-                self.until = now
+                self.until = now + (HOLD[0] if cut else 0)
             self.cut = cut
             apply(self.active, cut)
         self.check()

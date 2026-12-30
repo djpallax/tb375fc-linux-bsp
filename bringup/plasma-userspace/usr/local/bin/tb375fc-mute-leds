@@ -1,0 +1,35 @@
+#!/bin/bash
+# Show the mute state of the default output and microphone on the keyboard LEDs.
+# PipeWire mutes in software here, so the kernel's own audio triggers never run.
+export LC_ALL=C
+
+light() { # led, "Mute: yes" or "Mute: no"
+	local value=0
+	[[ $2 == *yes ]] && value=1
+	busctl --quiet call org.freedesktop.login1 \
+		/org/freedesktop/login1/session/auto \
+		org.freedesktop.login1.Session SetBrightness \
+		ssu leds "pogo-keyboard::$1" "$value"
+}
+
+update() {
+	local now
+	now=$(pactl get-sink-mute @DEFAULT_SINK@) || return
+	[[ $now == "$sink" ]] || { light mute "$now" && sink=$now; }
+	now=$(pactl get-source-mute @DEFAULT_SOURCE@) || return
+	[[ $now == "$source" ]] || { light micmute "$now" && source=$now; }
+}
+
+sink= source=
+# Subscribe before the first reading, so that no change is missed. When the
+# sound server goes away the loop ends, and systemd starts this again.
+while read -r line; do
+	case $line in
+	start | *" on sink #"* | *" on source #"* | *" on server #"*) ;;
+	*) continue ;;	# our own queries show up as clients
+	esac
+	# moving the volume slider sends many events: take them together
+	while read -r -t 0.05 line; do :; done
+	update
+done < <(echo start; exec pactl subscribe)
+exit 1

@@ -108,6 +108,12 @@ SPDX-FileCopyrightText = ["2026 TB375FC contributors", "2026 buntOS contributors
 SPDX-License-Identifier = "GPL-2.0-only OR BSD-2-Clause"
 
 [[annotations]]
+path = ["kernel/patches/7.3.6/0007-Input-oneplus-pogo-kbd-add-the-TB375FC-mute-LEDs.patch"]
+precedence = "override"
+SPDX-FileCopyrightText = ["2026 TB375FC contributors", "2026 buntOS contributors", "Linux contributors listed in the source files and provenance/buntos.tsv"]
+SPDX-License-Identifier = "GPL-2.0-only"
+
+[[annotations]]
 path = ["kernel/tb375fc-efi-kernel.patch"]
 precedence = "override"
 SPDX-FileCopyrightText = ["2026 TB375FC contributors", "2026 buntOS contributors", "Linux contributors listed in the source files and provenance/buntos.tsv"]

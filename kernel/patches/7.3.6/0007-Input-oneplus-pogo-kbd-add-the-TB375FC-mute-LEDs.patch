@@ -1,0 +1,162 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Agus Palla <46696969+djpallax@users.noreply.github.com>
+Date: Wed, 30 Dec 2026 02:12:50 -0300
+Subject: [PATCH] Input: oneplus-pogo-kbd - add the TB375FC mute LEDs
+
+The keyboard has a LED on the mute key and another on the microphone mute
+key. Its MCU drives them, with parameters 0x28 and 0x29 next to the 0x27 of
+the caps lock LED, as the vendor's keyboard service does. Register them as
+LED class devices with the audio mute triggers, and set them again when a
+keyboard is attached.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ drivers/input/keyboard/oneplus-pogo-kbd.c | 79 ++++++++++++++++++++--
+ 1 file changed, 75 insertions(+), 4 deletions(-)
+
+
+diff --git a/drivers/input/keyboard/oneplus-pogo-kbd.c b/drivers/input/keyboard/oneplus-pogo-kbd.c
+index 9c5d234..1060449 100644
+--- a/drivers/input/keyboard/oneplus-pogo-kbd.c
++++ b/drivers/input/keyboard/oneplus-pogo-kbd.c
+@@ -114,7 +114,10 @@
+ #define OWB_TC_CMD_SYNC_UPLOAD	0x7B
+ #define OWB_TC_CMD_GENERAL	0x92
+ 
+-#define OWB_TC_PARAM_CAPS_LED	0x27	/* 0x6A parameter */
++/* 0x6A parameters, each with one byte, 0 or 1 */
++#define OWB_TC_PARAM_CAPS_LED	0x27
++#define OWB_TC_PARAM_MUTE_LED	0x28
++#define OWB_TC_PARAM_MICMUTE_LED 0x29
+ #define OWB_TC_GEN_KB_ENABLE	0x03	/* 0x93, sent by the keyboard */
+ 
+ #define OWB_TC_KEY_REPORT_LEN	7
+@@ -153,6 +156,7 @@
+ #define POGO_FEAT_WAKE_NOTIFY	BIT(0)
+ #define POGO_FEAT_BACKLIGHT	BIT(1)
+ #define POGO_FEAT_TABLET_SWITCH	BIT(2)
++#define POGO_FEAT_MUTE_LEDS	BIT(3)
+ 
+ struct pogo_kbd;
+ 
+@@ -251,7 +255,8 @@ static const struct pogo_kbd_hw pogo_iceland_hw = {
+ /* The touchpad reports in the pixels of the panel; its size in mm is not known */
+ static const struct pogo_kbd_hw pogo_tb375fc_hw = {
+ 	.proto = &pogo_tc_proto,
+-	.features = POGO_FEAT_WAKE_NOTIFY | POGO_FEAT_TABLET_SWITCH,
++	.features = POGO_FEAT_WAKE_NOTIFY | POGO_FEAT_TABLET_SWITCH |
++		    POGO_FEAT_MUTE_LEDS,
+ 	.tp_max_x = 2944,
+ 	.tp_max_y = 1840,
+ 	.tp_fingers = 4,
+@@ -315,6 +320,10 @@ struct pogo_kbd {
+ 	bool caps_led;
+ 	struct led_classdev backlight;
+ 	u8 brightness;
++	struct led_classdev mute_led;
++	struct led_classdev micmute_led;
++	bool mute_on;
++	bool micmute_on;
+ 
+ 	/* input */
+ 	struct mutex input_lock;
+@@ -607,14 +616,19 @@ static int owb_set_leds(struct pogo_kbd *kb)
+ 			 NULL, 0);
+ }
+ 
+-static int owb_tc_set_leds(struct pogo_kbd *kb)
++static int owb_tc_set_led(struct pogo_kbd *kb, u8 param, bool on)
+ {
+-	const u8 payload[] = { OWB_TC_PARAM_CAPS_LED, 0x01, kb->caps_led };
++	const u8 payload[] = { param, 0x01, on };
+ 
+ 	return pogo_xfer(kb, OWB_TC_CMD_PARAM_SET, payload, sizeof(payload),
+ 			 NULL, 0);
+ }
+ 
++static int owb_tc_set_leds(struct pogo_kbd *kb)
++{
++	return owb_tc_set_led(kb, OWB_TC_PARAM_CAPS_LED, kb->caps_led);
++}
++
+ /* ------------------------------------------------------------------------ */
+ /* input reporting (input_lock held)                                        */
+ 
+@@ -1480,6 +1494,10 @@ static void pogo_plug_work(struct work_struct *work)
+ 			dev_warn(kb->dev, "wake notify failed: %d\n", ret);
+ 	}
+ 	kb->hw->proto->set_leds(kb);
++	if (kb->hw->features & POGO_FEAT_MUTE_LEDS) {
++		owb_tc_set_led(kb, OWB_TC_PARAM_MUTE_LED, READ_ONCE(kb->mute_on));
++		owb_tc_set_led(kb, OWB_TC_PARAM_MICMUTE_LED, READ_ONCE(kb->micmute_on));
++	}
+ 	if (kb->brightness)
+ 		pogo_set_general(kb, OWB_GEN_BRIGHTNESS, kb->brightness);
+ }
+@@ -1513,6 +1531,51 @@ static int pogo_register_backlight(struct pogo_kbd *kb)
+ 	return devm_led_classdev_register_ext(kb->dev, &kb->backlight, &init_data);
+ }
+ 
++/* ------------------------------------------------------------------------ */
++/* the LEDs on the mute and microphone mute keys                            */
++
++static int pogo_mute_led_set(struct led_classdev *cdev, enum led_brightness value)
++{
++	struct pogo_kbd *kb = container_of(cdev, struct pogo_kbd, mute_led);
++
++	WRITE_ONCE(kb->mute_on, !!value);
++	/* when detached just remember it; plug_work restores it */
++	if (!READ_ONCE(kb->connected))
++		return 0;
++	return owb_tc_set_led(kb, OWB_TC_PARAM_MUTE_LED, value);
++}
++
++static int pogo_micmute_led_set(struct led_classdev *cdev, enum led_brightness value)
++{
++	struct pogo_kbd *kb = container_of(cdev, struct pogo_kbd, micmute_led);
++
++	WRITE_ONCE(kb->micmute_on, !!value);
++	if (!READ_ONCE(kb->connected))
++		return 0;
++	return owb_tc_set_led(kb, OWB_TC_PARAM_MICMUTE_LED, value);
++}
++
++static int pogo_register_mute_leds(struct pogo_kbd *kb)
++{
++	int ret;
++
++	kb->mute_led.name = "pogo-keyboard::" LED_FUNCTION_MUTE;
++	kb->mute_led.max_brightness = 1;
++	kb->mute_led.brightness_set_blocking = pogo_mute_led_set;
++	kb->mute_led.default_trigger = "audio-mute";
++	kb->mute_led.flags = LED_CORE_SUSPENDRESUME;
++	ret = devm_led_classdev_register(kb->dev, &kb->mute_led);
++	if (ret)
++		return ret;
++
++	kb->micmute_led.name = "pogo-keyboard::" LED_FUNCTION_MICMUTE;
++	kb->micmute_led.max_brightness = 1;
++	kb->micmute_led.brightness_set_blocking = pogo_micmute_led_set;
++	kb->micmute_led.default_trigger = "audio-micmute";
++	kb->micmute_led.flags = LED_CORE_SUSPENDRESUME;
++	return devm_led_classdev_register(kb->dev, &kb->micmute_led);
++}
++
+ static void pogo_led_work(struct work_struct *work)
+ {
+ 	struct pogo_kbd *kb = container_of(work, struct pogo_kbd, led_work);
+@@ -1716,6 +1779,14 @@ static int pogo_probe(struct serdev_device *serdev)
+ 		}
+ 	}
+ 
++	if (kb->hw->features & POGO_FEAT_MUTE_LEDS) {
++		ret = pogo_register_mute_leds(kb);
++		if (ret) {
++			ret = dev_err_probe(dev, ret, "failed to register mute LEDs\n");
++			goto err_shutdown;
++		}
++	}
++
+ 	ret = devm_request_irq(dev, kb->wake_irq, pogo_wake_isr,
+ 			       (gpiod_is_active_low(kb->wake_gpio) ?
+ 				IRQF_TRIGGER_FALLING : IRQF_TRIGGER_RISING) |

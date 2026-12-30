@@ -287,6 +287,21 @@ y `Lenovo Keyboard Pack Touchpad`. Los dos controladores de los
 botones también se registraron.
 El usuario confirmó escritura, movimiento del cursor y clic.
 
+Los LED de silencio y de micrófono los maneja el microcontrolador del
+teclado por el mismo bus, sin GPIO del SoC: parámetros `0x28` y `0x29`,
+junto al `0x27` de mayúsculas. Los valores salen del servicio de teclado de
+Lenovo. El parche 0007 los expone como `pogo-keyboard::mute` y
+`pogo-keyboard::micmute`. PipeWire silencia por software y no activa los
+disparadores de audio del kernel, así que
+[`tb375fc-mute-leds`](plasma-userspace/usr/local/bin/tb375fc-mute-leds)
+sigue la salida y el micrófono predeterminados:
+
+```bash
+systemctl --user enable --now tb375fc-mute-leds
+```
+
+El usuario confirmó que los dos LED funcionan.
+
 ### Consumo con pantalla apagada
 
 La medición se hizo desenchufada, tomando voltaje y corriente de

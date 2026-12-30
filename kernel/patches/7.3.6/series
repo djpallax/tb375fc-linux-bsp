@@ -4,3 +4,4 @@
 0004-wifi-mt76-mt7921-keep-all-SoC-data-queues-in-one-DMA.patch
 0005-ASoC-mt6368-wait-for-the-microphones-to-settle.patch
 0006-arm64-dts-mt6897-rank-cpu7-as-the-fastest-core.patch
+0007-Input-oneplus-pogo-kbd-add-the-TB375FC-mute-LEDs.patch

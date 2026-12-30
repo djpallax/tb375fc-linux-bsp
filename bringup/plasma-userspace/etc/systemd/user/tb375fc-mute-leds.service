@@ -1,0 +1,14 @@
+[Unit]
+Description=Keyboard LEDs for the muted output and microphone
+ConditionPathExists=/sys/class/leds/pogo-keyboard::mute
+After=pipewire-pulse.socket
+Requires=pipewire-pulse.socket
+PartOf=graphical-session.target
+
+[Service]
+ExecStart=/usr/local/bin/tb375fc-mute-leds
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=graphical-session.target

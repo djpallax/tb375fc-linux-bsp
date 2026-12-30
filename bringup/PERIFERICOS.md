@@ -71,8 +71,17 @@ máquina rechazó la ausencia de `audio-routing` con `-EINVAL`.
   pendiente rotular qué ranura corresponde a cada esquina.
 - UL0 toma ADC L/R por MTKAIF, con PGA L en AIN0, PGA R en AIN2 y ambos
   preamplificadores a 12 dB. Una captura estéreo S16_LE a 48 kHz entregó
-  96.000 tramas y señal en ambos canales. Queda por asociar AIN0/AIN2
-  con los dos orificios superiores y evaluar AIN3 aparte.
+  96.000 tramas y señal en ambos canales. AIN0 y AIN2 son dos
+  micrófonos distintos, los mismos que usa el `audio_device.xml` de
+  Lenovo; AIN3 no tiene nada conectado. Queda por asociar cada uno con
+  su orificio.
+- `audio-userspace/usr/share/alsa/ucm2/conf.d/TB375FC/` tiene el perfil
+  con el que PipeWire ofrece parlantes y micrófonos. Sube los
+  preamplificadores a 24 dB.
+- El códec espera 100 ms al abrir la captura: la polarización y la
+  corrección de continua tardan hasta 90 ms, y la grabación empezaba con
+  un chasquido casi a plena escala. Con la espera el pico inicial queda
+  en el ruido de fondo.
 - Para instalar el overlay de audio por tar, conservar los propietarios
   y permisos de directorios con `--no-same-owner --no-overwrite-dir`.
 

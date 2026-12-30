@@ -1008,7 +1008,8 @@ buscaba otra vez cuando la nitidez cambiaba durante un segundo. La
 nitidez dependía de la exposición: al subirla el programa, se repetía
 el barrido con la escena quieta.
 
-- La lente acelera y frena, con pasos de hasta 10 por milisegundo, y
+- La lente acelera y frena, con pasos de hasta 10 por milisegundo (2
+  cerca del tope de reposo, donde golpeaba al prender y apagar), y
   usa el modo avanzado del GT9772B (0xed = 0xab), como el driver de
   Lenovo. Empieza en el último foco.
 - Busca alrededor de donde está, en pasos de 40, y calcula el máximo con

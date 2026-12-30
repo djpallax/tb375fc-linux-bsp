@@ -494,7 +494,10 @@ static void lens_init(struct cam *cam)
 	cam->lens_travel = 0;
 }
 
-/* Speeds up and brakes: a lens that starts or stops at once can be heard */
+/*
+ * Speeds up and brakes: a lens that starts or stops at once can be heard. It
+ * rests on a stop at 0, and has to leave it and land there slower still.
+ */
 static void lens_move(struct cam *cam, int position)
 {
 	int speed = 0;
@@ -503,7 +506,7 @@ static void lens_move(struct cam *cam, int position)
 	while (cam->lens != position) {
 		int left = abs(position - cam->lens), next;
 
-		speed = min(speed + 2, LENS_SPEED);
+		speed = min(speed + 2, clamp(cam->lens / 20, 2, LENS_SPEED));
 		while (speed > 2 && speed * (speed + 2) / 4 > left)
 			speed -= 2;
 		speed = min(speed, left);

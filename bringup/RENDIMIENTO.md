@@ -91,9 +91,8 @@ sesión larga ni un ambiente caluroso.
 
 ## NPU
 
-No hay controlador. `CONFIG_DRM_ACCEL` está desactivado y Linux no trae
-uno para la APU de MediaTek. Los proyectos públicos revisados usan
-`/dev/apusys` del kernel de Android.
+Ejecuta trabajos con una sonda de laboratorio, sin controlador de uso
+diario: ver [NPU.md](NPU.md).
 
 ## Reposo
 

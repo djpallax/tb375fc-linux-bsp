@@ -1,0 +1,6 @@
+#!/bin/sh
+# KWin finds this before /usr/bin/Xwayland. KWin has file capabilities, so the
+# loader drops LD_PRELOAD from what it starts; set it again to get glamor.
+LD_PRELOAD=/usr/local/lib/tb375fc-firefox-render.so
+export LD_PRELOAD
+exec /usr/bin/Xwayland "$@"

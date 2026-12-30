@@ -1,0 +1,28 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Agus Palla <46696969+djpallax@users.noreply.github.com>
+Date: Tue, 29 Dec 2026 23:15:08 -0300
+Subject: [PATCH] arm64: dts: mt6897: rank cpu7 as the fastest core
+
+cpu7 is the same Cortex-A715 as cpu4-6 and runs 4.7 % faster (3350 against
+3200 MHz), but its capacity-dmips-mhz of 1024 against 1080 placed it below
+them. sysbench gives the same work per MHz on both. With one value for the
+four cores the scheduler sees capacities of 978 and 1024.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ arch/arm64/boot/dts/mediatek/mt6897.dtsi | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/arch/arm64/boot/dts/mediatek/mt6897.dtsi b/arch/arm64/boot/dts/mediatek/mt6897.dtsi
+index d94cf4f9f..f9cc0871e 100644
+--- a/arch/arm64/boot/dts/mediatek/mt6897.dtsi
++++ b/arch/arm64/boot/dts/mediatek/mt6897.dtsi
+@@ -167,7 +167,7 @@ cpu7: cpu@700 {
+ 			reg = <0x700>;
+ 			enable-method = "psci";
+ 			performance-domains = <&performance 2>;
+-			capacity-dmips-mhz = <1024>;
++			capacity-dmips-mhz = <1080>;
+ 			#cooling-cells = <2>;
+ 			cpu-idle-states = <&cpu_off_b &cluster_off_b>;
+ 		};

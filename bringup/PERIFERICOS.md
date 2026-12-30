@@ -330,6 +330,13 @@ pedida. Volvieron Wi‑Fi, sensores, pantalla y USB. Después Plasma la
 suspendió por su cuenta y el botón de encendido la despertó a los 46 s.
 No se midió el consumo dormida ni se probó una suspensión larga.
 
+El 29 de diciembre de 2026 Plasma la suspendió por inactividad a las
+22:18:45. A las 23:04 no reaccionaba al botón y hubo que forzar el
+reinicio. El registro termina en `PM: suspend entry (s2idle)` y no quedó
+traza. La causa está pendiente; las suspensiones anteriores duraron
+menos de 5 minutos. Los módulos de cámara y micrófono se cambiaron
+después de la última que funcionó y no se han descartado.
+
 ### Cortes de Wi‑Fi en reposo
 
 Se registró un corte iniciado por la tablet con motivo 4. Tras 30 s sin

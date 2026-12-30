@@ -3,4 +3,6 @@ Description=Match the serial getty to the USB gadget connection
 
 [Service]
 Type=oneshot
+# Runs every few seconds: keep its starts out of the journal
+LogLevelMax=notice
 ExecStart=/usr/local/sbin/tb375fc-usb-getty

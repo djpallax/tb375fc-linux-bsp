@@ -23,6 +23,10 @@ Tienen efecto en el siguiente inicio de sesión. Para comprobarlos,
 `glxinfo -B` y `eglinfo -B -p wayland` deben mostrar
 `Mali-G615 MC6 (Panfrost)`.
 
+La pantalla de bloqueo (`kscreenlocker_greet`) sigue usando `llvmpipe`: la
+lanza KWin con una ruta fija y sin `LD_PRELOAD`, y `DRI_PRIME` no cambia la
+selección. Llegó a gastar 120 s de CPU en menos de 4 minutos.
+
 glmark2 fuera de pantalla dio 118 puntos por software y 611 con la
 Mali, con listas de pruebas distintas; la comparación es orientativa.
 
@@ -68,18 +72,20 @@ con todo a fondo. El servicio recorta de una vez, sea cual sea el modo:
 | Batería | 43 °C | 48 °C | bajo 40 °C |
 
 Los de batería quedan por debajo de los de fábrica, que reducen la carga a
-los 45 °C y la cortan a los 50 °C. Un recorte dura 15 s como mínimo, y el
-doble cada vez que el calor vuelve enseguida, hasta 4 minutos.
+los 45 °C y la cortan a los 50 °C. El recorte cambia de a un nivel: el
+segundo se aplica si medio segundo después del primero sigue el calor. Dura
+15 s como mínimo, y el doble cada vez que el calor vuelve enseguida, hasta
+4 minutos.
 
 CPU y GPU a fondo durante 60 s, con el USB conectado y el recorte activo:
 
 | Modo | sysbench | glmark2 `terrain` 1080p | Chip |
 | --- | --- | --- | --- |
-| Máximo | 12333 | 76 FPS | 87 °C |
+| Máximo (64 s) | 12265 | 75 FPS | 86 °C |
 | Equilibrado | 12080 | 75 FPS | 79 °C |
 | Ahorro | 9307 | 50 FPS | 60 °C |
 
-Con carga sostenida, el máximo casi no rinde más que el equilibrado; sirve
+Con carga sostenida, el máximo queda en los límites del equilibrado; sirve
 para esfuerzos cortos. La batería no pasó de 30,5 °C, pero no se probó una
 sesión larga ni un ambiente caluroso.
 
@@ -95,3 +101,17 @@ Con el escritorio quieto, la CPU está 99,5 % libre, los núcleos pasan
 entre el 92 % y el 100 % del tiempo en `cluster-off` y la GPU queda
 suspendida. El consumo lo domina la pantalla: la batería entrega 643 mA
 con brillo 80 y 101 mA con brillo 20, además de lo que aporta el USB.
+
+## Registro
+
+El journal se guarda en disco y sobrevive a los reinicios, con un tope de
+200 MB ([configuración](plasma-userspace/etc/systemd/journald.conf.d/50-tb375fc.conf));
+al llegar, borra lo más viejo. Se escribe cada 15 s, así que un corte puede
+perder los últimos segundos. Los volcados de programas tienen
+[otro tope](plasma-userspace/etc/systemd/coredump.conf.d/50-tb375fc.conf) de
+200 MB, y los registros de fallos del kernel se
+[borran a los 60 días](plasma-userspace/etc/tmpfiles.d/50-tb375fc-pstore.conf).
+Para que se guarden hay que activar `systemd-pstore.service`.
+
+La unidad que vigila la consola USB escribía un tercio del registro; ahora
+sólo anota avisos y errores.

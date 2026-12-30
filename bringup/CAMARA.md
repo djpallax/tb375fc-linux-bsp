@@ -954,6 +954,8 @@ cámaras y muestra la trasera a 30 cuadros por segundo.
   libcamera por software no enfoca, así que el driver busca el máximo
   contraste al empezar y cuando cambia la escena.
 - **Suspensión.** Con la cámara en uso, el driver la rechaza.
+  Libre, retiene el reloj `cam` hasta después de despertar; sin eso la
+  tablet se colgaba (ver Suspensión en `PERIFERICOS.md`).
 
 Instalación en la tablet:
 

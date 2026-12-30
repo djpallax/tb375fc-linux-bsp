@@ -34,6 +34,7 @@
 #include <linux/pm_runtime.h>
 #include <linux/regmap.h>
 #include <linux/regulator/consumer.h>
+#include <linux/suspend.h>
 #include <media/media-device.h>
 #include <media/v4l2-ctrls.h>
 #include <media/v4l2-device.h>
@@ -312,6 +313,10 @@ struct cam {
 	u32 trim[2];			/* termination, from the eFuses */
 	int irq[3];
 	struct regmap *hwv, *topckgen;
+	struct mutex vote_lock;
+	unsigned int votes;		/* users of the "cam" clock mux */
+	struct notifier_block pm_nb;
+	bool slept;			/* a vote is held for the resume */
 	struct device *path[3];		/* the way to memory, see path_nodes */
 	struct device *codec;		/* a user of the IOMMU's page table */
 	bool stuck;			/* left powered with writes pending */
@@ -1170,14 +1175,20 @@ static int path_on(struct cam *cam)
  */
 static void clock_unvote(struct cam *cam)
 {
-	regmap_write(cam->hwv, HWV_CAM_CLR, CAM_MUX_PDN);
+	mutex_lock(&cam->vote_lock);
+	if (!--cam->votes)
+		regmap_write(cam->hwv, HWV_CAM_CLR, CAM_MUX_PDN);
+	mutex_unlock(&cam->vote_lock);
 }
 
 static int clock_vote(struct cam *cam)
 {
 	u32 val;
-	int ret;
+	int ret = 0;
 
+	mutex_lock(&cam->vote_lock);
+	if (cam->votes)
+		goto out;
 	regmap_write(cam->hwv, HWV_CAM_SET, CAM_MUX_PDN);
 	ret = regmap_read_poll_timeout(cam->hwv, HWV_CAM_SET, val,
 				       val & CAM_MUX_PDN, 5, 10000);
@@ -1189,8 +1200,12 @@ static int clock_vote(struct cam *cam)
 					       !(val & CAM_MUX_PDN), 5, 10000);
 	if (ret) {
 		dev_err(cam->dev, "the voter did not open the camera clock: %d\n", ret);
-		clock_unvote(cam);
+		regmap_write(cam->hwv, HWV_CAM_CLR, CAM_MUX_PDN);
 	}
+out:
+	if (!ret)
+		cam->votes++;
+	mutex_unlock(&cam->vote_lock);
 	return ret;
 }
 
@@ -2003,6 +2018,56 @@ media:
 	return dev_err_probe(dev, ret, "video devices\n");
 }
 
+/*
+ * The camera domains lose their state asleep, with writes in flight. They are
+ * also powered on early in every resume, used or not, and off again some time
+ * after it. Both write to gates behind the "cam" clock, and with its mux closed
+ * that is a bus error and a panic. So the clock is held open from here until
+ * the domains are off again, see cam_pm_notify().
+ */
+static int cam_suspend(struct device *dev)
+{
+	struct cam *cam = dev_get_drvdata(dev);
+	int ret;
+
+	if (cam->active || cam->stuck)
+		return -EBUSY;
+	ret = clock_vote(cam);
+	if (!ret)
+		cam->slept = true;
+	return ret;
+}
+
+static DEFINE_SIMPLE_DEV_PM_OPS(cam_pm_ops, cam_suspend, NULL);
+
+static int cam_pm_notify(struct notifier_block *nb, unsigned long event, void *data)
+{
+	struct cam *cam = container_of(nb, struct cam, pm_nb);
+	int i, up, ret = 0;
+
+	if (event != PM_POST_SUSPEND || !cam->slept)
+		return NOTIFY_DONE;
+	cam->slept = false;
+	/* The last put powers a domain off at once, not from a work */
+	for (up = 0; up < cam->pds->num_pds; up++) {
+		ret = pm_runtime_resume_and_get(cam->pds->pd_devs[up]);
+		if (ret < 0)
+			break;
+	}
+	for (i = up - 1; i >= 0; i--)
+		pm_runtime_put_sync_suspend(cam->pds->pd_devs[i]);
+	if (ret < 0)	/* keep the vote: some domain may still be on */
+		dev_err(cam->dev, "domains after the resume: %d\n", ret);
+	else
+		clock_unvote(cam);
+	return NOTIFY_OK;
+}
+
+static void cam_pm_unregister(void *data)
+{
+	unregister_pm_notifier(data);
+}
+
 static int cam_probe(struct platform_device *pdev)
 {
 	static const char * const pd_names[] = { "mm-infra", "cam-main", "csi-rx" };
@@ -2119,6 +2184,15 @@ static int cam_probe(struct platform_device *pdev)
 		if (ret)
 			return ret;
 	}
+
+	mutex_init(&cam->vote_lock);
+	cam->pm_nb.notifier_call = cam_pm_notify;
+	ret = register_pm_notifier(&cam->pm_nb);
+	if (ret)
+		return ret;
+	ret = devm_add_action_or_reset(dev, cam_pm_unregister, &cam->pm_nb);
+	if (ret)
+		return ret;
 	return cam_register(cam);
 }
 
@@ -2132,16 +2206,6 @@ static void cam_remove(struct platform_device *pdev)
 	v4l2_device_unregister(&cam->v4l2);
 	media_device_cleanup(&cam->mdev);
 }
-
-/* The camera domains lose their state asleep, with writes in flight */
-static int cam_suspend(struct device *dev)
-{
-	struct cam *cam = dev_get_drvdata(dev);
-
-	return cam->active || cam->stuck ? -EBUSY : 0;
-}
-
-static DEFINE_SIMPLE_DEV_PM_OPS(cam_pm_ops, cam_suspend, NULL);
 
 static const struct of_device_id cam_match[] = {
 	{ .compatible = "lenovo,tb375fc-camera" },

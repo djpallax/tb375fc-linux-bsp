@@ -328,14 +328,32 @@ Con el USB desenlazado, `rtcwake -m freeze` durmió 15 s y
 `systemctl suspend` 25 s; la alarma del RTC los despertó a la hora
 pedida. Volvieron Wi‑Fi, sensores, pantalla y USB. Después Plasma la
 suspendió por su cuenta y el botón de encendido la despertó a los 46 s.
-No se midió el consumo dormida ni se probó una suspensión larga.
 
-El 29 de diciembre de 2026 Plasma la suspendió por inactividad a las
-22:18:45. A las 23:04 no reaccionaba al botón y hubo que forzar el
-reinicio. El registro termina en `PM: suspend entry (s2idle)` y no quedó
-traza. La causa está pendiente; las suspensiones anteriores duraron
-menos de 5 minutos. Los módulos de cámara y micrófono se cambiaron
-después de la última que funcionó y no se han descartado.
+El 29 de diciembre de 2026 la tablet se colgó tres veces al dormir. El
+registro de la tercera quedó en ramoops: un SError al despertar, en
+`genpd_resume_noirq` → `scpsys_power_on`, tras escribir la primera
+compuerta del dominio `cam-main`. Linux enciende ese dominio en cada
+despertar, aunque nadie use la cámara, y sus registros necesitan el reloj
+`cam` (`CLK_CFG_21`, bit 7). Con ese reloj cerrado, la escritura es un
+error de bus.
+
+Se comprobó cerrándolo a mano antes de dormir: el driver anterior dio el
+mismo error al primer intento. `tb375fc-camera.c` retiene ahora el reloj
+desde que se suspende hasta que los dominios vuelven a quedar apagados.
+Linux los apaga después de `resume`, así que soltarlo ahí es temprano.
+Con el cambio despertó 9 de 9 veces con el reloj cerrado, también después
+de usar las dos cámaras y de decodificar video.
+Después durmió 10 minutos seguidos con Firefox abierto y la despertó la
+alarma. Enchufada a la PC, la batería ganó 55 mAh en ese tiempo, unos
+330 mA. El consumo dormida sin cable sigue sin medirse.
+
+De los otros dos cuelgues no hay traza, así que atribuirlos a lo mismo es
+una inferencia. Tampoco se sabe qué cerró el reloj con el driver anterior:
+usar la cámara o decodificar un video no bastó en la prueba.
+
+Para depurar, `console_suspend=N` conserva los mensajes, pero hace que el
+kernel cambie de consola virtual al dormir. KWin pierde la pantalla y se
+cierra con SIGSEGV en casi cada despertar; hay que volver a `Y`.
 
 ### Cortes de Wi‑Fi en reposo
 

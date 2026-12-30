@@ -962,6 +962,7 @@ Instalación en la tablet:
 | --- | --- |
 | `tb375fc-camera.ko` | `/lib/modules/<versión>/extra/` y `depmod -a` |
 | `configuration.yaml` | `/etc/libcamera/` |
+| `ov13b10.yaml`, `sc820cs.yaml` | `/etc/libcamera/ipa/simple/` |
 | `tb375fc-camera.conf` | `/etc/modules-load.d/` |
 | `70-tb375fc-camera.rules` | `/etc/udev/rules.d/` |
 
@@ -1000,5 +1001,32 @@ y con Firefox abriéndose durante otra de 540, no se perdió ningún cuadro
 y la compuerta siguió abierta. No quedó identificado qué programa
 encendió el decodificador antes del reinicio.
 
-Falta: datos de color y de ruido por sensor para libcamera, exposición
+### Enfoque y color (30 de diciembre de 2026)
+
+La primera versión del enfoque recorría toda la lente en cada búsqueda y
+buscaba otra vez cuando la nitidez cambiaba durante un segundo. La
+nitidez dependía de la exposición: al subirla el programa, se repetía
+el barrido con la escena quieta.
+
+- La lente acelera y frena, con pasos de hasta 10 por milisegundo, y
+  usa el modo avanzado del GT9772B (0xed = 0xab), como el driver de
+  Lenovo. Empieza en el último foco.
+- Busca alrededor de donde está, en pasos de 40, y calcula el máximo con
+  una parábola. El barrido completo queda para cuando no hay pendiente.
+- Vuelve a buscar cuando cambia el reparto de luz entre 48 zonas o baja
+  la nitidez con la misma luz, y espera a que la escena quede quieta. Un
+  cambio de exposición no cuenta.
+
+Desde cerca tarda unos 12 cuadros. Siete cambios de exposición con la
+escena quieta no movieron la lente. Con dos distancias en el centro se
+queda con la más cercana a donde estaba. El ruido mecánico queda por
+debajo del ruido del acelerómetro: solo se puede juzgar de oído.
+
+`ov13b10.yaml` y `sc820cs.yaml` van en `/etc/libcamera/ipa/simple/`. El
+nivel de negro es 64 de 1023 y las matrices salen de `fwccm`, en la base
+`ISP_param.db` del vendor: cinco por sensor, con las ganancias de blanco
+de cada luz. Las dos fluorescentes se promedian, porque libcamera les
+estima casi la misma temperatura.
+
+Falta: reducción de ruido, exposición
 más larga con poca luz y los 10 bits por píxel.

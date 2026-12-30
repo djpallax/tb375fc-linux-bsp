@@ -172,7 +172,9 @@
 #define LENS_ADDR		0x0c
 #define LENS_POSITION		0x03
 #define LENS_MAX		1023
-#define LENS_STEP		50	/* larger jumps can be heard */
+#define LENS_SPEED		10	/* per millisecond */
+#define LENS_MODE		0xed
+#define LENS_MODE_ADVANCED	0xab
 
 #define REAR	0
 #define FRONT	1
@@ -267,7 +269,15 @@ struct frame {
 	dma_addr_t mapped;
 };
 
-enum af_state { AF_COARSE, AF_FINE, AF_HOLD };
+enum af_state { AF_SETTLE, AF_CLIMB, AF_SCAN, AF_HOLD };
+
+#define AF_ZONES	48
+
+struct af_stats {
+	u64 contrast;
+	u32 light;
+	u16 grid[AF_ZONES];		/* share of the light, 4096 on average */
+};
 
 struct cam {
 	struct device *dev;
@@ -307,10 +317,15 @@ struct cam {
 
 	struct work_struct af_work;
 	struct frame *af_frame;
-	bool af_auto, af_restart;
+	bool af_auto, af_restart, af_turned, af_scanned, af_held;
 	enum af_state af;
-	int lens, af_best, af_target, af_end, af_wait, af_moved;
-	u64 af_peak, af_ref;
+	int lens, lens_travel;
+	int af_last;			/* where it was in focus, also between uses */
+	int af_origin, af_best, af_dir, af_wait, af_count, af_quiet;
+	u64 af_peak, af_low, af_before, af_after;
+	u32 af_light;
+	unsigned int af_runs, af_scans;
+	struct af_stats af_stats[3];	/* this frame, the one before, in focus */
 };
 
 static void rmw(void __iomem *reg, u32 mask, u32 val)
@@ -461,120 +476,293 @@ static int sensor_setup(struct cam *cam)
 
 /* ---- lens: contrast autofocus on the raw frames ---- */
 
-static int lens_write(struct cam *cam, int position)
+static int lens_reg(struct cam *cam, u8 *buf, int len)
 {
-	u8 buf[] = { LENS_POSITION, position >> 8, position };
-	struct i2c_msg msg = { .addr = LENS_ADDR, .len = sizeof(buf), .buf = buf };
+	struct i2c_msg msg = { .addr = LENS_ADDR, .len = len, .buf = buf };
 	int ret = i2c_transfer(cam->i2c[REAR], &msg, 1);
 
-	if (ret != 1)
-		return ret < 0 ? ret : -EIO;
-	cam->lens = position;
-	return 0;
+	return ret == 1 ? 0 : ret < 0 ? ret : -EIO;
 }
 
+static void lens_init(struct cam *cam)
+{
+	u8 buf[] = { LENS_MODE, LENS_MODE_ADVANCED };
+
+	if (lens_reg(cam, buf, sizeof(buf)))
+		dev_warn(cam->dev, "lens does not answer\n");
+	cam->lens = 0;
+	cam->lens_travel = 0;
+}
+
+/* Speeds up and brakes: a lens that starts or stops at once can be heard */
 static void lens_move(struct cam *cam, int position)
 {
+	int speed = 0;
+
+	position = clamp(position, 0, LENS_MAX);
 	while (cam->lens != position) {
-		if (lens_write(cam, clamp(position, cam->lens - LENS_STEP,
-					  cam->lens + LENS_STEP))) {
+		int left = abs(position - cam->lens), next;
+
+		speed = min(speed + 2, LENS_SPEED);
+		while (speed > 2 && speed * (speed + 2) / 4 > left)
+			speed -= 2;
+		speed = min(speed, left);
+		next = cam->lens + (position > cam->lens ? speed : -speed);
+		if (lens_reg(cam, (u8 []){ LENS_POSITION, next >> 8, next }, 3)) {
 			dev_warn_ratelimited(cam->dev, "lens does not answer\n");
 			return;
 		}
-		usleep_range(4000, 5000);
+		cam->lens = next;
+		cam->lens_travel += speed;
+		usleep_range(1000, 1200);
 	}
 }
 
-/* Contrast of the green pixels in the middle of the frame, over their sum */
-static u64 sharpness(struct cam *cam, const u8 *frame)
-{
-	static u8 line[1024];		/* only the work item gets here */
-	u32 x0 = (cam->mode->width / 2 - ARRAY_SIZE(line) / 2) & ~1;
-	u32 y, x, rows = 72, step = (cam->mode->height / 2 / rows) & ~1;
-	u64 edges = 0, sum = 1;
-
-	for (y = 0; y < rows; y++) {
-		u32 row = (cam->mode->height / 4 + y * step) & ~1;
-
-		memcpy(line, frame + row * cam->fmt.bytesperline + x0, sizeof(line));
-		for (x = 1; x + 8 < ARRAY_SIZE(line); x += 2) {
-			int a = line[x] + line[x + 2], b = line[x + 6] + line[x + 8];
-
-			edges += (a - b) * (a - b);
-			sum += a;
-		}
-	}
-	return div64_u64(edges << 10, sum);
-}
-
+#define BLACK		16	/* of a pixel, in the 8 bits that are kept */
+#define AF_DEFAULT	350
 #define AF_FIRST	100
 #define AF_LAST		900
-#define AF_COARSE_STEP	50
-#define AF_FINE_STEP	20
+#define AF_STEP		40
+#define AF_SCAN_STEP	50
 
-static void af_scan(struct cam *cam, enum af_state state, int from, int to)
+/*
+ * Neither the contrast of the middle of the frame nor the shares of the
+ * zones depend on the exposure, which has a control loop of its own.
+ */
+static void af_measure(struct cam *cam, const u8 *frame, struct af_stats *st)
+{
+	static u8 line[4224];		/* only the work item gets here */
+	u32 width = cam->mode->width, height = cam->mode->height;
+	u32 zone[AF_ZONES] = {}, x, y, n = 0, rows = 72;
+	u64 edges = 0, sum = 0, total = 0;
+
+	for (y = 0; y < rows; y++) {
+		u32 row = (height / 4 + y * (height / 2 / rows)) & ~1;
+		u32 x0 = (width / 2 - 512) & ~1;
+
+		memcpy(line, frame + row * cam->fmt.bytesperline + x0, 1024);
+		for (x = 0; x + 15 < 1024; x += 4) {
+			int a = line[x] + line[x + 2] + line[x + 4] + line[x + 6];
+			int b = line[x + 8] + line[x + 10] + line[x + 12] + line[x + 14];
+
+			edges += (a - b) * (a - b);
+			sum += max(a - 4 * BLACK, 0);
+			n++;
+		}
+	}
+	sum = max_t(u64, sum, n * 8);
+	st->contrast = mul_u64_u64_div_u64(edges * n, 1 << 20, sum * sum);
+
+	for (y = 0; y < 48; y++) {
+		memcpy(line, frame + ((height * y / 48) & ~1) * cam->fmt.bytesperline, width);
+		for (x = 0; x < width; x += 16)
+			zone[y / 8 * 8 + x * 8 / width] += max(line[x] - BLACK, 0) + 1;
+	}
+	for (x = 0; x < AF_ZONES; x++)
+		total += zone[x];
+	for (x = 0; x < AF_ZONES; x++)
+		st->grid[x] = min_t(u64, div64_u64((u64)zone[x] * 4096 * AF_ZONES, total),
+				    U16_MAX);
+	st->light = total;
+}
+
+/* How different two frames are, out of 4096 */
+static u32 af_difference(const struct af_stats *a, const struct af_stats *b)
+{
+	u32 i, sum = 0;
+
+	for (i = 0; i < AF_ZONES; i++)
+		sum += abs(a->grid[i] - b->grid[i]);
+	return sum / AF_ZONES;
+}
+
+static void af_enter(struct cam *cam, enum af_state state)
 {
 	cam->af = state;
-	cam->af_peak = 0;
-	cam->af_target = clamp(from, 0, LENS_MAX);
-	cam->af_end = clamp(to, 0, LENS_MAX);
-	lens_move(cam, cam->af_target);
-	cam->af_wait = 2;
+	cam->af_count = 0;
+	cam->af_quiet = 0;
+}
+
+static void af_go(struct cam *cam, int position)
+{
+	lens_move(cam, position);
+	cam->af_wait = 1;	/* this frame was exposed while the lens moved */
+}
+
+static void af_hold(struct cam *cam, int position)
+{
+	dev_dbg(cam->dev, "af: focused at %d, contrast %llu\n", position, cam->af_peak);
+	af_go(cam, position);
+	cam->af_last = cam->lens;
+	cam->af_wait = 3;
+	af_enter(cam, AF_HOLD);
+	cam->af_runs++;
+}
+
+static void af_climb(struct cam *cam, u64 now)
+{
+	cam->af_origin = cam->lens;
+	cam->af_best = cam->lens;
+	cam->af_peak = now;
+	cam->af_low = now;
+	cam->af_before = 0;
+	cam->af_after = 0;
+	cam->af_turned = false;
+	cam->af_dir = cam->lens > AF_LAST - AF_STEP ? -AF_STEP : AF_STEP;
+	af_enter(cam, AF_CLIMB);
+	af_go(cam, cam->lens + cam->af_dir);
+}
+
+/* The top of the parabola through the best point and its neighbours */
+static int af_top(struct cam *cam)
+{
+	s64 l = cam->af_before, c = cam->af_peak, r = cam->af_after;
+
+	if (!l || !r || 2 * c - l - r <= 0)
+		return cam->af_best;
+	return cam->af_best + clamp((int)div64_s64(cam->af_dir * (r - l),
+						   2 * (2 * c - l - r)),
+				    -AF_STEP / 2, AF_STEP / 2);
+}
+
+static void af_climb_step(struct cam *cam, u64 now)
+{
+	int next = cam->lens + cam->af_dir;
+	bool end = next < 0 || next > LENS_MAX;
+
+	cam->af_low = min(cam->af_low, now);
+	if (now > cam->af_peak + cam->af_peak / 32) {
+		cam->af_before = cam->af_peak;
+		cam->af_after = 0;
+		cam->af_peak = now;
+		cam->af_best = cam->lens;
+		cam->af_count = 0;
+	} else {
+		if (!cam->af_count++)
+			cam->af_after = now;
+		/* Down on this side, or nothing better in two steps */
+		end |= now < cam->af_peak - cam->af_peak / 8 || cam->af_count > 1;
+	}
+	if (!end) {
+		af_go(cam, next);
+		return;
+	}
+	if (cam->af_best == cam->af_origin && !cam->af_turned) {
+		cam->af_turned = true;
+		cam->af_dir = -cam->af_dir;
+		cam->af_before = cam->af_after;
+		cam->af_after = 0;
+		cam->af_count = 0;
+		af_go(cam, cam->af_origin + cam->af_dir);
+		return;
+	}
+	if (!cam->af_scanned && cam->af_low > cam->af_peak - cam->af_peak / 5) {
+		/* Flat all the way: too far from focus to know where to go */
+		cam->af_scanned = true;
+		cam->af_scans++;
+		cam->af_dir = cam->lens < (AF_FIRST + AF_LAST) / 2 ? AF_SCAN_STEP : -AF_SCAN_STEP;
+		cam->af_peak = 0;
+		cam->af_low = U64_MAX;
+		af_enter(cam, AF_SCAN);
+		af_go(cam, cam->af_dir > 0 ? AF_FIRST : AF_LAST);
+		return;
+	}
+	af_hold(cam, af_top(cam));
+}
+
+static void af_scan_step(struct cam *cam, u64 now)
+{
+	int next = cam->lens + cam->af_dir;
+
+	cam->af_low = min(cam->af_low, now);
+	if (now > cam->af_peak) {
+		cam->af_peak = now;
+		cam->af_best = cam->lens;
+	}
+	/* Well past a clear peak there is nothing else to look for */
+	if (next >= AF_FIRST && next <= AF_LAST &&
+	    !(cam->af_peak > 2 * cam->af_low && now < cam->af_peak / 2)) {
+		af_go(cam, next);
+	} else if (cam->af_peak > cam->af_low + cam->af_low / 4) {
+		af_go(cam, cam->af_best);
+		af_enter(cam, AF_SETTLE);	/* and the last bit by climbing */
+	} else {
+		af_hold(cam, AF_DEFAULT);	/* a wall, or too dark */
+	}
 }
 
 static void af_work(struct work_struct *work)
 {
 	struct cam *cam = container_of(work, struct cam, af_work);
-	int step = cam->af == AF_COARSE ? AF_COARSE_STEP : AF_FINE_STEP;
+	struct af_stats *st = &cam->af_stats[0], *prev = &cam->af_stats[1];
+	struct af_stats *ref = &cam->af_stats[2];
 	struct frame *f;
-	u64 now;
+	bool still;
 
 	if (!READ_ONCE(cam->af_auto))
 		return;
 	if (xchg(&cam->af_restart, false)) {
-		af_scan(cam, AF_COARSE, AF_FIRST, AF_LAST);
+		cam->af_scanned = false;
+		af_enter(cam, AF_SETTLE);
+		af_go(cam, cam->af_last);
 		return;
 	}
-	/* Frames exposed while the lens was moving say nothing */
 	if (cam->af_wait && cam->af_wait--)
 		return;
 
 	f = READ_ONCE(cam->af_frame);
 	dma_sync_single_for_cpu(cam->dev, f->mapped, cam->fmt.sizeimage, DMA_FROM_DEVICE);
-	now = sharpness(cam, vb2_plane_vaddr(&f->vb.vb2_buf, 0));
-	if (cam->af == AF_HOLD) {
-		if (!cam->af_ref)
-			cam->af_ref = now;
-		/* Look again once the scene has been different for a second */
-		if (now * 3 < cam->af_ref * 2 || now * 2 > cam->af_ref * 3)
-			cam->af_moved++;
-		else
-			cam->af_moved = 0;
-		if (cam->af_moved > SENSOR_FPS)
-			af_scan(cam, AF_COARSE, AF_FIRST, AF_LAST);
-		return;
-	}
+	*prev = *st;
+	af_measure(cam, vb2_plane_vaddr(&f->vb.vb2_buf, 0), st);
+	still = af_difference(st, prev) < 160 &&
+		abs_diff(st->light, prev->light) < prev->light / 16 &&
+		abs_diff(st->contrast, prev->contrast) < prev->contrast / 8;
+	cam->af_quiet = still ? cam->af_quiet + 1 : 0;
+	dev_dbg(cam->dev, "af: state %d lens %d contrast %llu light %u difference %u\n",
+		cam->af, cam->lens, st->contrast, st->light, af_difference(st, prev));
 
-	if (now > cam->af_peak) {
-		cam->af_peak = now;
-		cam->af_best = cam->af_target;
+	switch (cam->af) {
+	case AF_SETTLE:
+		/* The scene and the exposure have to stop changing, but not forever */
+		if (cam->af_quiet >= 3 || ++cam->af_count > SENSOR_FPS)
+			af_climb(cam, st->contrast);
+		break;
+	case AF_CLIMB:
+		af_climb_step(cam, st->contrast);
+		break;
+	case AF_SCAN:
+		af_scan_step(cam, st->contrast);
+		break;
+	case AF_HOLD:
+		if (!cam->af_held) {
+			cam->af_held = true;
+			*ref = *st;
+			cam->af_light = st->light;
+			break;
+		}
+		if (af_difference(st, ref) > 480) {
+			cam->af_count++;
+		} else if (abs_diff(st->light, ref->light) > ref->light / 8) {
+			/* Only the exposure, and the noise with it: same scene */
+			ref->light = st->light;
+			ref->contrast = st->contrast;
+			cam->af_count = 0;
+		} else if (st->contrast * 3 < ref->contrast * 2) {
+			cam->af_count++;
+		} else {
+			cam->af_count = 0;
+		}
+		/* Focused in the dark, and now it can be seen: look once more */
+		if (cam->af_count > 4 ||
+		    (cam->af_quiet > 5 && st->light / 2 > cam->af_light)) {
+			dev_dbg(cam->dev, "af: the scene changed\n");
+			cam->af_scanned = false;
+			af_enter(cam, AF_SETTLE);
+		}
+		break;
 	}
-	dev_dbg(cam->dev, "lens %d: %llu\n", cam->af_target, now);
-	if (cam->af_target < cam->af_end) {
-		cam->af_target = min(cam->af_target + step, cam->af_end);
-		lens_move(cam, cam->af_target);
-		cam->af_wait = 1;
-	} else if (cam->af == AF_COARSE) {
-		af_scan(cam, AF_FINE, cam->af_best - 2 * AF_FINE_STEP,
-			cam->af_best + 2 * AF_FINE_STEP);
-	} else {
-		cam->af = AF_HOLD;
-		lens_move(cam, cam->af_best);
-		dev_dbg(cam->dev, "focused at %d\n", cam->af_best);
-		cam->af_ref = 0;
-		cam->af_moved = 0;
-		cam->af_wait = 5;
-	}
+	if (cam->af != AF_HOLD)
+		cam->af_held = false;
 }
 
 /* ---- receiver: the values that delivered packets with a correct CRC ---- */
@@ -1020,7 +1208,10 @@ static int stream_start(struct cam *cam)
 	ret = sensor_setup(cam);
 	if (ret)
 		goto sensor;
-	cam->lens = 0;
+	if (cam->n == REAR)
+		lens_init(cam);
+	cam->af_runs = 0;
+	cam->af_scans = 0;
 	cam->af_restart = true;
 	mutex_lock(c->hdl.lock);
 	c->powered = true;
@@ -1088,8 +1279,11 @@ static void stream_stop(struct cam *cam)
 	ret = sv_stop(cam);
 	seninf_stop(cam);
 	csi_stop(cam);
-	dev_info(cam->dev, "%s: %u frames, %u dropped, %u misplaced, %u errors, lens %d\n",
-		 cam->s->name, cam->sequence, cam->dropped, cam->misses, cam->errors, lens);
+	dev_info(cam->dev, "%s: %u frames, %u dropped, %u misplaced, %u errors\n",
+		 cam->s->name, cam->sequence, cam->dropped, cam->misses, cam->errors);
+	if (cam->n == REAR)
+		dev_info(cam->dev, "lens at %d, focused %u times, %u full scans, moved %d\n",
+			 lens, cam->af_runs, cam->af_scans, cam->lens_travel);
 	if (ret) {
 		/* Cutting the power under pending writes takes the bus down */
 		cam->stuck = true;
@@ -1393,8 +1587,11 @@ static int camera_s_ctrl(struct v4l2_ctrl *ctrl)
 
 	switch (ctrl->id) {
 	case V4L2_CID_FOCUS_AUTO:
-		if (ctrl->val && !cam->af_auto)
+		if (ctrl->val && !cam->af_auto) {
+			if (c->powered)		/* go on from there */
+				cam->af_last = cam->lens;
 			WRITE_ONCE(cam->af_restart, true);
+		}
 		WRITE_ONCE(cam->af_auto, ctrl->val);
 		return 0;
 	case V4L2_CID_FOCUS_ABSOLUTE:
@@ -1733,6 +1930,7 @@ static int cam_probe(struct platform_device *pdev)
 	spin_lock_init(&cam->slock);
 	INIT_LIST_HEAD(&cam->queued);
 	INIT_WORK(&cam->af_work, af_work);
+	cam->af_last = AF_DEFAULT;
 	platform_set_drvdata(pdev, cam);
 
 #define MAP(field, name) do {							\

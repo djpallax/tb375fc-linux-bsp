@@ -1,0 +1,31 @@
+# SPDX-License-Identifier: GPL-2.0-only
+%YAML 1.1
+---
+# OV13B10 on the TB375FC. The matrices are Lenovo's; the temperatures are what
+# libcamera estimates for the white balance gains stored next to them.
+version: 1
+algorithms:
+  - BlackLevel:
+      blackLevel: 4096
+  - Awb:
+  - Ccm:
+      ccms:
+        - ct: 3012
+          ccm: [  1.9102, -0.5273, -0.3828,
+                 -0.1562,  1.9609, -0.8047,
+                 -0.1660, -1.7656,  2.9316 ]
+        - ct: 3368
+          ccm: [  1.8594, -0.4180, -0.4414,
+                 -0.2285,  1.7812, -0.5527,
+                 -0.1035, -1.3379,  2.4414 ]
+        - ct: 4441
+          ccm: [  2.3281, -0.9941, -0.3340,
+                 -0.3408,  1.7842, -0.4434,
+                 -0.0869, -1.0801,  2.1670 ]
+        - ct: 7202
+          ccm: [  2.0977, -0.9941, -0.1035,
+                 -0.1836,  1.8145, -0.6309,
+                 -0.0332, -0.8223,  1.8555 ]
+  - Adjust:
+  - Agc:
+...

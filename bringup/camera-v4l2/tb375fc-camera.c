@@ -252,7 +252,12 @@ static const struct sensor sensors[] = {
 	},
 };
 
-struct camera {				/* one sensor, as a subdevice */
+/*
+ * One sensor, as a subdevice with a video node of its own. The hardware has a
+ * single path to memory, but a node shared by both needs its link switched,
+ * and a program does not notice when another one has switched it.
+ */
+struct camera {
 	struct cam *cam;
 	struct i2c_client *client;
 	struct v4l2_subdev sd;
@@ -261,6 +266,14 @@ struct camera {				/* one sensor, as a subdevice */
 	struct v4l2_ctrl *hblank, *vblank;
 	const struct mode *mode;
 	bool powered;			/* under the lock of hdl */
+
+	struct video_device vdev;
+	struct media_pad vpad;
+	struct vb2_queue vbq;
+	struct v4l2_pix_format fmt;
+	struct list_head queued;	/* under slock */
+	bool streaming;			/* also while another one is in use */
+	u32 sequence;			/* where it was when it was paused */
 };
 
 struct frame {
@@ -303,15 +316,15 @@ struct cam {
 
 	struct media_device mdev;
 	struct v4l2_device v4l2;
-	struct video_device vdev;
-	struct media_pad pad;
-	struct vb2_queue vbq;
-	struct v4l2_pix_format fmt;
-	struct mutex lock;		/* the video node and its queue */
+	struct v4l2_pix_format fmt;	/* of the camera in use */
+	struct mutex lock;		/* the video nodes and their queues */
 	struct camera cameras[2];
+	struct camera *active;		/* the one in use, under lock */
+	struct work_struct start_work;
+	int start_ret;			/* of that work, once flushed */
 
 	spinlock_t slock;		/* what follows, shared with the interrupt */
-	struct list_head queued;
+	struct list_head *queued;	/* of the camera in use */
 	struct frame *cur, *next;	/* being written, and programmed after it */
 	u32 sequence, dropped, misses, errors;
 
@@ -1057,7 +1070,7 @@ static u32 frame_addr(struct frame *f)
 
 static struct frame *next_frame(struct cam *cam)
 {
-	struct frame *f = list_first_entry_or_null(&cam->queued, struct frame, list);
+	struct frame *f = list_first_entry_or_null(cam->queued, struct frame, list);
 
 	if (f)
 		list_del(&f->list);
@@ -1101,7 +1114,7 @@ static irqreturn_t cam_irq(int irq, void *data)
 	if (sof && cam->next) {
 		if (cam->cur && cam->cur != cam->next) {
 			/* The end of the frame was missed: use the buffer again */
-			list_add_tail(&cam->cur->list, &cam->queued);
+			list_add_tail(&cam->cur->list, cam->queued);
 			cam->dropped++;
 		}
 		cam->cur = cam->next;
@@ -1312,18 +1325,18 @@ static int cam_queue_setup(struct vb2_queue *q, unsigned int *num_buffers,
 			   unsigned int *num_planes, unsigned int sizes[],
 			   struct device *alloc_devs[])
 {
-	struct cam *cam = vb2_get_drv_priv(q);
+	struct camera *c = vb2_get_drv_priv(q);
 
 	if (*num_planes)
-		return sizes[0] < cam->fmt.sizeimage ? -EINVAL : 0;
+		return sizes[0] < c->fmt.sizeimage ? -EINVAL : 0;
 	*num_planes = 1;
-	sizes[0] = cam->fmt.sizeimage;
+	sizes[0] = c->fmt.sizeimage;
 	return 0;
 }
 
 static int cam_buf_init(struct vb2_buffer *vb)
 {
-	struct cam *cam = vb2_get_drv_priv(vb->vb2_queue);
+	struct cam *cam = ((struct camera *)vb2_get_drv_priv(vb->vb2_queue))->cam;
 	struct iommu_domain *domain = iommu_get_domain_for_dev(cam->codec);
 	dma_addr_t addr = vb2_dma_contig_plane_dma_addr(vb, 0);
 	size_t off, size = PAGE_ALIGN(vb2_plane_size(vb, 0));
@@ -1350,7 +1363,7 @@ static int cam_buf_init(struct vb2_buffer *vb)
 
 static void cam_buf_cleanup(struct vb2_buffer *vb)
 {
-	struct cam *cam = vb2_get_drv_priv(vb->vb2_queue);
+	struct cam *cam = ((struct camera *)vb2_get_drv_priv(vb->vb2_queue))->cam;
 	size_t size = PAGE_ALIGN(vb2_plane_size(vb, 0));
 
 	if (iommu_unmap(iommu_get_domain_for_dev(cam->codec),
@@ -1360,80 +1373,138 @@ static void cam_buf_cleanup(struct vb2_buffer *vb)
 
 static int cam_buf_prepare(struct vb2_buffer *vb)
 {
-	struct cam *cam = vb2_get_drv_priv(vb->vb2_queue);
+	struct camera *c = vb2_get_drv_priv(vb->vb2_queue);
 
-	return vb2_plane_size(vb, 0) < cam->fmt.sizeimage ? -EINVAL : 0;
+	return vb2_plane_size(vb, 0) < c->fmt.sizeimage ? -EINVAL : 0;
 }
 
 static void cam_buf_queue(struct vb2_buffer *vb)
 {
-	struct cam *cam = vb2_get_drv_priv(vb->vb2_queue);
+	struct camera *c = vb2_get_drv_priv(vb->vb2_queue);
 
-	guard(spinlock_irqsave)(&cam->slock);
-	list_add_tail(&to_frame(vb)->list, &cam->queued);
+	guard(spinlock_irqsave)(&c->cam->slock);
+	list_add_tail(&to_frame(vb)->list, &c->queued);
 }
 
-static void return_frames(struct cam *cam, enum vb2_buffer_state state)
+static void return_queued(struct camera *c, enum vb2_buffer_state state)
 {
-	struct frame *f;
+	struct frame *f, *tmp;
 
+	guard(spinlock_irqsave)(&c->cam->slock);
+	list_for_each_entry_safe(f, tmp, &c->queued, list) {
+		list_del(&f->list);
+		vb2_buffer_done(&f->vb.vb2_buf, state);
+	}
+}
+
+/* Takes back the frames the hardware had, to be the next ones again */
+static void take_frames(struct cam *cam, struct camera *c)
+{
 	guard(spinlock_irqsave)(&cam->slock);
-	if (cam->cur && cam->cur != cam->next)
-		vb2_buffer_done(&cam->cur->vb.vb2_buf, state);
 	if (cam->next)
-		vb2_buffer_done(&cam->next->vb.vb2_buf, state);
+		list_add(&cam->next->list, &c->queued);
+	if (cam->cur && cam->cur != cam->next)
+		list_add(&cam->cur->list, &c->queued);
 	cam->cur = NULL;
 	cam->next = NULL;
-	while ((f = next_frame(cam)))
-		vb2_buffer_done(&f->vb.vb2_buf, state);
 }
 
-static int cam_start_streaming(struct vb2_queue *q, unsigned int count)
+/*
+ * The sensor takes 0.14 s to start. PipeWire loses track of a camera that is
+ * closed while its start still blocks, and never starts it again.
+ */
+static void start_work(struct work_struct *work)
 {
-	struct cam *cam = vb2_get_drv_priv(q);
-	struct media_pad *remote;
-	struct camera *c;
-	int ret = -EIO;
+	struct cam *cam = container_of(work, struct cam, start_work);
 
-	if (cam->stuck)
-		goto queued;
-	remote = media_pad_remote_pad_unique(&cam->pad);
-	if (IS_ERR(remote)) {
-		ret = PTR_ERR(remote);
-		goto queued;
+	cam->start_ret = stream_start(cam);
+	if (cam->start_ret) {
+		dev_err(cam->dev, "%s does not start: %d\n", cam->s->name, cam->start_ret);
+		vb2_queue_error(&cam->cameras[cam->n].vbq);
 	}
-	c = container_of(remote->entity, struct camera, sd.entity);
-	/* Checks the link: the formats of both ends are the same */
-	ret = video_device_pipeline_alloc_start(&cam->vdev);
-	if (ret)
-		goto queued;
+}
+
+/* There are frames queued: new ones, or those it had when it was paused */
+static void camera_run(struct camera *c)
+{
+	struct cam *cam = c->cam;
 
 	cam->n = c - cam->cameras;
 	cam->s = &sensors[cam->n];
 	cam->mode = c->mode;
+	cam->fmt = c->fmt;
 	cam->csi = cam->ana + CSIRX_PORT(cam->s->port);
-	cam->sequence = 0;
+	cam->sequence = c->sequence;
 	cam->dropped = 0;
 	cam->misses = 0;
 	cam->errors = 0;
-	scoped_guard(spinlock_irqsave, &cam->slock)
+	scoped_guard(spinlock_irqsave, &cam->slock) {
+		cam->queued = &c->queued;
 		cam->next = next_frame(cam);
-	ret = stream_start(cam);
-	if (!ret)
-		return 0;
-	video_device_pipeline_stop(&cam->vdev);
-queued:
-	return_frames(cam, VB2_BUF_STATE_QUEUED);
-	return ret;
+	}
+	if (cam->stuck || WARN_ON(!cam->next)) {
+		take_frames(cam, c);
+		vb2_queue_error(&c->vbq);
+		return;
+	}
+	cam->active = c;
+	schedule_work(&cam->start_work);
+}
+
+static void camera_pause(struct camera *c)
+{
+	struct cam *cam = c->cam;
+
+	flush_work(&cam->start_work);
+	if (!cam->start_ret)
+		stream_stop(cam);
+	c->sequence = cam->sequence;
+	take_frames(cam, c);
+	cam->active = NULL;
+}
+
+/*
+ * One camera at a time. Programs that switch cameras start the new one before
+ * they stop the old one, and do not recover if that fails: the last one to
+ * start gets the hardware, and the other one waits without frames.
+ */
+static int cam_start_streaming(struct vb2_queue *q, unsigned int count)
+{
+	struct camera *c = vb2_get_drv_priv(q);
+	struct cam *cam = c->cam;
+	int ret;
+
+	mutex_lock(c->hdl.lock);
+	c->streaming = true;		/* its mode is fixed from here */
+	mutex_unlock(c->hdl.lock);
+	c->sequence = 0;
+	/* Checks the link: the formats of both ends are the same */
+	ret = cam->stuck ? -EIO : video_device_pipeline_alloc_start(&c->vdev);
+	if (ret) {
+		c->streaming = false;
+		return_queued(c, VB2_BUF_STATE_QUEUED);
+		return ret;
+	}
+	if (cam->active)
+		camera_pause(cam->active);
+	camera_run(c);
+	return 0;
 }
 
 static void cam_stop_streaming(struct vb2_queue *q)
 {
-	struct cam *cam = vb2_get_drv_priv(q);
+	struct camera *c = vb2_get_drv_priv(q);
+	struct cam *cam = c->cam;
+	struct camera *other = &cam->cameras[c == &cam->cameras[REAR] ? FRONT : REAR];
+	bool active = cam->active == c;
 
-	stream_stop(cam);
-	video_device_pipeline_stop(&cam->vdev);
-	return_frames(cam, VB2_BUF_STATE_ERROR);
+	if (active)
+		camera_pause(c);
+	video_device_pipeline_stop(&c->vdev);
+	c->streaming = false;
+	return_queued(c, VB2_BUF_STATE_ERROR);
+	if (active && other->streaming)
+		camera_run(other);
 }
 
 static const struct vb2_ops cam_vb2_ops = {
@@ -1448,11 +1519,13 @@ static const struct vb2_ops cam_vb2_ops = {
 
 /* ---- video node ---- */
 
-static void cam_adjust(struct v4l2_pix_format *f)
+static void cam_adjust(struct camera *c, struct v4l2_pix_format *f)
 {
+	const struct mode *full = &sensors[c - c->cam->cameras].modes[1];
+
 	f->pixelformat = V4L2_PIX_FMT_SBGGR8;
-	f->width = clamp(ALIGN(f->width, 8), 64U, sensors[REAR].modes[1].width);
-	f->height = clamp(ALIGN(f->height, 2), 64U, sensors[REAR].modes[1].height);
+	f->width = clamp(ALIGN(f->width, 8), 64U, full->width);
+	f->height = clamp(ALIGN(f->height, 2), 64U, full->height);
 	f->bytesperline = ALIGN(clamp(f->bytesperline, f->width, 8192U), 16);
 	f->sizeimage = f->bytesperline * f->height;
 	f->field = V4L2_FIELD_NONE;
@@ -1479,40 +1552,43 @@ static int cam_enum_fmt(struct file *file, void *fh, struct v4l2_fmtdesc *f)
 
 static int cam_enum_framesizes(struct file *file, void *fh, struct v4l2_frmsizeenum *f)
 {
+	struct camera *c = video_drvdata(file);
+	const struct mode *full = &sensors[c - c->cam->cameras].modes[1];
+
 	if (f->index || f->pixel_format != V4L2_PIX_FMT_SBGGR8)
 		return -EINVAL;
 	f->type = V4L2_FRMSIZE_TYPE_STEPWISE;
 	f->stepwise.min_width = 64;
-	f->stepwise.max_width = sensors[REAR].modes[1].width;
+	f->stepwise.max_width = full->width;
 	f->stepwise.step_width = 8;
 	f->stepwise.min_height = 64;
-	f->stepwise.max_height = sensors[REAR].modes[1].height;
+	f->stepwise.max_height = full->height;
 	f->stepwise.step_height = 2;
 	return 0;
 }
 
 static int cam_g_fmt(struct file *file, void *fh, struct v4l2_format *f)
 {
-	struct cam *cam = video_drvdata(file);
+	struct camera *c = video_drvdata(file);
 
-	f->fmt.pix = cam->fmt;
+	f->fmt.pix = c->fmt;
 	return 0;
 }
 
 static int cam_try_fmt(struct file *file, void *fh, struct v4l2_format *f)
 {
-	cam_adjust(&f->fmt.pix);
+	cam_adjust(video_drvdata(file), &f->fmt.pix);
 	return 0;
 }
 
 static int cam_s_fmt(struct file *file, void *fh, struct v4l2_format *f)
 {
-	struct cam *cam = video_drvdata(file);
+	struct camera *c = video_drvdata(file);
 
-	if (vb2_is_busy(&cam->vbq))
+	if (vb2_is_busy(&c->vbq))
 		return -EBUSY;
-	cam_adjust(&f->fmt.pix);
-	cam->fmt = f->fmt.pix;
+	cam_adjust(c, &f->fmt.pix);
+	c->fmt = f->fmt.pix;
 	return 0;
 }
 
@@ -1558,10 +1634,9 @@ static const struct v4l2_file_operations cam_fops = {
 
 static int cam_link_validate(struct media_link *link)
 {
-	struct cam *cam = container_of(link->sink->entity, struct cam, vdev.entity);
 	struct camera *c = container_of(link->source->entity, struct camera, sd.entity);
 
-	if (c->mode->width != cam->fmt.width || c->mode->height != cam->fmt.height)
+	if (c->mode->width != c->fmt.width || c->mode->height != c->fmt.height)
 		return -EPIPE;
 	return 0;
 }
@@ -1663,7 +1738,7 @@ static int camera_set_fmt(struct v4l2_subdev *sd,
 	m = v4l2_find_nearest_size(s->modes, 1 + full_size, width, height,
 				   fmt->format.width, fmt->format.height);
 	if (fmt->which == V4L2_SUBDEV_FORMAT_ACTIVE) {
-		if (c->powered)
+		if (c->streaming)
 			return -EBUSY;
 		c->mode = m;
 		__v4l2_ctrl_modify_range(c->hblank, s->line - m->width,
@@ -1718,8 +1793,61 @@ static const struct v4l2_subdev_internal_ops camera_internal_ops = {
 	.init_state = camera_init_state,
 };
 
+static int camera_register_node(struct camera *c)
+{
+	struct cam *cam = c->cam;
+	int ret;
+
+	INIT_LIST_HEAD(&c->queued);
+	c->fmt.width = c->mode->width;
+	c->fmt.height = c->mode->height;
+	cam_adjust(c, &c->fmt);
+	c->vbq = (struct vb2_queue) {
+		.type = V4L2_BUF_TYPE_VIDEO_CAPTURE,
+		/* Buffers from elsewhere may be scattered: only our own */
+		.io_modes = VB2_MMAP,
+		.dev = cam->dev, .drv_priv = c, .lock = &cam->lock,
+		.buf_struct_size = sizeof(struct frame),
+		.ops = &cam_vb2_ops, .mem_ops = &vb2_dma_contig_memops,
+		.timestamp_flags = V4L2_BUF_FLAG_TIMESTAMP_MONOTONIC |
+				   V4L2_BUF_FLAG_TSTAMP_SRC_SOE,
+		.min_queued_buffers = 2, .allow_cache_hints = 1,
+	};
+	ret = vb2_queue_init(&c->vbq);
+	if (ret)
+		return ret;
+	c->vpad.flags = MEDIA_PAD_FL_SINK | MEDIA_PAD_FL_MUST_CONNECT;
+	c->vdev.entity.ops = &cam_entity_ops;
+	ret = media_entity_pads_init(&c->vdev.entity, 1, &c->vpad);
+	if (ret)
+		return ret;
+	snprintf(c->vdev.name, sizeof(c->vdev.name), "tb375fc-camera %s",
+		 c == &cam->cameras[REAR] ? "rear" : "front");
+	c->vdev.fops = &cam_fops;
+	c->vdev.ioctl_ops = &cam_ioctl_ops;
+	c->vdev.release = video_device_release_empty;
+	c->vdev.v4l2_dev = &cam->v4l2;
+	c->vdev.queue = &c->vbq;
+	c->vdev.lock = &cam->lock;
+	c->vdev.device_caps = V4L2_CAP_VIDEO_CAPTURE | V4L2_CAP_STREAMING | V4L2_CAP_IO_MC;
+	video_set_drvdata(&c->vdev, c);
+	ret = video_register_device(&c->vdev, VFL_TYPE_VIDEO, -1);
+	if (ret)
+		goto pad;
+	ret = media_create_pad_link(&c->sd.entity, 0, &c->vdev.entity, 0,
+				    MEDIA_LNK_FL_ENABLED | MEDIA_LNK_FL_IMMUTABLE);
+	if (!ret)
+		return 0;
+	vb2_video_unregister_device(&c->vdev);
+pad:
+	media_entity_cleanup(&c->vdev.entity);
+	return ret;
+}
+
 static void camera_unregister(struct camera *c)
 {
+	vb2_video_unregister_device(&c->vdev);
+	media_entity_cleanup(&c->vdev.entity);
 	v4l2_device_unregister_subdev(&c->sd);
 	v4l2_subdev_cleanup(&c->sd);
 	media_entity_cleanup(&c->sd.entity);
@@ -1798,8 +1926,7 @@ static int camera_register(struct cam *cam, unsigned int n)
 	ret = v4l2_device_register_subdev(&cam->v4l2, &c->sd);
 	if (ret)
 		goto subdev;
-	ret = media_create_pad_link(&c->sd.entity, 0, &cam->vdev.entity, 0,
-				    n == REAR ? MEDIA_LNK_FL_ENABLED : 0);
+	ret = camera_register_node(c);
 	if (!ret)
 		return 0;
 	v4l2_device_unregister_subdev(&c->sd);
@@ -1852,44 +1979,9 @@ static int cam_register(struct cam *cam)
 	if (ret)
 		goto media;
 
-	cam->fmt.width = sensors[REAR].modes[0].width;
-	cam->fmt.height = sensors[REAR].modes[0].height;
-	cam_adjust(&cam->fmt);
-	cam->vbq = (struct vb2_queue) {
-		.type = V4L2_BUF_TYPE_VIDEO_CAPTURE,
-		/* Buffers from elsewhere may be scattered: only our own */
-		.io_modes = VB2_MMAP,
-		.dev = dev, .drv_priv = cam, .lock = &cam->lock,
-		.buf_struct_size = sizeof(struct frame),
-		.ops = &cam_vb2_ops, .mem_ops = &vb2_dma_contig_memops,
-		.timestamp_flags = V4L2_BUF_FLAG_TIMESTAMP_MONOTONIC |
-				   V4L2_BUF_FLAG_TSTAMP_SRC_SOE,
-		.min_queued_buffers = 2, .allow_cache_hints = 1,
-	};
-	ret = vb2_queue_init(&cam->vbq);
-	if (ret)
-		goto v4l2;
-	cam->pad.flags = MEDIA_PAD_FL_SINK | MEDIA_PAD_FL_MUST_CONNECT;
-	cam->vdev.entity.ops = &cam_entity_ops;
-	ret = media_entity_pads_init(&cam->vdev.entity, 1, &cam->pad);
-	if (ret)
-		goto v4l2;
-	strscpy(cam->vdev.name, "tb375fc-camera");
-	cam->vdev.fops = &cam_fops;
-	cam->vdev.ioctl_ops = &cam_ioctl_ops;
-	cam->vdev.release = video_device_release_empty;
-	cam->vdev.v4l2_dev = &cam->v4l2;
-	cam->vdev.queue = &cam->vbq;
-	cam->vdev.lock = &cam->lock;
-	cam->vdev.device_caps = V4L2_CAP_VIDEO_CAPTURE | V4L2_CAP_STREAMING | V4L2_CAP_IO_MC;
-	video_set_drvdata(&cam->vdev, cam);
-	ret = video_register_device(&cam->vdev, VFL_TYPE_VIDEO, -1);
-	if (ret)
-		goto pad;
-
 	ret = camera_register(cam, REAR);
 	if (ret)
-		goto video;
+		goto v4l2;
 	ret = camera_register(cam, FRONT);
 	if (ret)
 		goto rear;
@@ -1901,10 +1993,6 @@ static int cam_register(struct cam *cam)
 	camera_unregister(&cam->cameras[FRONT]);
 rear:
 	camera_unregister(&cam->cameras[REAR]);
-video:
-	vb2_video_unregister_device(&cam->vdev);
-pad:
-	media_entity_cleanup(&cam->vdev.entity);
 v4l2:
 	v4l2_device_unregister(&cam->v4l2);
 media:
@@ -1931,8 +2019,8 @@ static int cam_probe(struct platform_device *pdev)
 	cam->dev = dev;
 	mutex_init(&cam->lock);
 	spin_lock_init(&cam->slock);
-	INIT_LIST_HEAD(&cam->queued);
 	INIT_WORK(&cam->af_work, af_work);
+	INIT_WORK(&cam->start_work, start_work);
 	cam->af_last = AF_DEFAULT;
 	platform_set_drvdata(pdev, cam);
 
@@ -2036,10 +2124,8 @@ static void cam_remove(struct platform_device *pdev)
 	struct cam *cam = platform_get_drvdata(pdev);
 
 	media_device_unregister(&cam->mdev);
-	vb2_video_unregister_device(&cam->vdev);
 	camera_unregister(&cam->cameras[FRONT]);
 	camera_unregister(&cam->cameras[REAR]);
-	media_entity_cleanup(&cam->vdev.entity);
 	v4l2_device_unregister(&cam->v4l2);
 	media_device_cleanup(&cam->mdev);
 }
@@ -2049,7 +2135,7 @@ static int cam_suspend(struct device *dev)
 {
 	struct cam *cam = dev_get_drvdata(dev);
 
-	return vb2_is_streaming(&cam->vbq) || cam->stuck ? -EBUSY : 0;
+	return cam->active || cam->stuck ? -EBUSY : 0;
 }
 
 static DEFINE_SIMPLE_DEV_PM_OPS(cam_pm_ops, cam_suspend, NULL);

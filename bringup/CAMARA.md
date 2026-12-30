@@ -931,7 +931,7 @@ por cámara y la corrección de sombreado del lente.
 ## Video, enfoque y aplicaciones (29 de diciembre de 2026)
 
 [camera-v4l2](camera-v4l2/tb375fc-camera.c) reemplaza al módulo de una
-sola toma: un nodo de video y un subdispositivo por sensor. Con
+sola toma: cada sensor tiene su subdispositivo y su nodo de video. Con
 libcamera 0.7.2 y su ISP por software, Plasma Camera reconoce las dos
 cámaras y muestra la trasera a 30 cuadros por segundo.
 
@@ -965,6 +965,7 @@ Instalación en la tablet:
 | `ov13b10.yaml`, `sc820cs.yaml` | `/etc/libcamera/ipa/simple/` |
 | `tb375fc-camera.conf` | `/etc/modules-load.d/` |
 | `70-tb375fc-camera.rules` | `/etc/udev/rules.d/` |
+| `50-tb375fc-camera.conf` | `/etc/wireplumber/wireplumber.conf.d/` |
 
 ### Navegador
 
@@ -979,6 +980,31 @@ prueba, a 1280x720, la trasera dio 29,6 cuadros por segundo y la frontal
 Las cámaras son de un solo programa a la vez. Si una aplicación tiene
 una abierta cuando arranca WirePlumber, PipeWire no las encuentra: hay
 que cerrarla y reiniciar `wireplumber`.
+
+### Cambio de cámara en una llamada
+
+Google Meet en Firefox no abría la frontal después de usar Plasma
+Camera, y al cambiar de cámara dejaba el último cuadro. Eran dos causas:
+
+- Había un solo nodo de video, con un enlace que se cambiaba de sensor.
+  libcamera recuerda los enlaces y no ve los cambios de otro proceso:
+  configuraba la frontal con la trasera conectada (`Broken pipe`). Ahora
+  hay un nodo por sensor, con enlace fijo.
+- Las páginas abren la cámara nueva antes de cerrar la anterior. El
+  driver respondía `EBUSY` y Firefox no se recupera. Ahora la última que
+  arranca toma el hardware, la otra queda en pausa sin cuadros y sigue
+  sola cuando la nueva termina. No hay captura simultánea.
+
+Con el cambio, ida y vuelta entre las dos en Firefox, a unos 28 cuadros
+por segundo.
+
+Queda un caso: si un programa cierra la cámara mientras arranca,
+PipeWire 1.6.12 la da por encendida y no entrega cuadros hasta que
+WirePlumber la suspende. El sensor arranca ahora en segundo plano, lo que
+baja esa ventana de unos 140 ms a 20, y `50-tb375fc-camera.conf`
+suspende las cámaras a 1 s de quedar libres, no a los 5. Cerrándola
+entre 45 y 68 ms y abriéndola 1,8 s después, fallaban seis de seis y
+ahora ninguna. Reabrirla antes de ese segundo todavía puede fallar.
 
 ### Reinicio con el decodificador de video
 

@@ -524,5 +524,6 @@ kernel/patches/7.3.6/0004-wifi-mt76-mt7921-keep-all-SoC-data-queues-in-one-DMA.p
 kernel/patches/7.3.6/0005-ASoC-mt6368-wait-for-the-microphones-to-settle.patch	sound/soc/codecs/mt6368.c	GPL-2.0-only
 kernel/patches/7.3.6/0006-arm64-dts-mt6897-rank-cpu7-as-the-fastest-core.patch	arch/arm64/boot/dts/mediatek/mt6897.dtsi	GPL-2.0-only OR BSD-2-Clause
 kernel/patches/7.3.6/0007-Input-oneplus-pogo-kbd-add-the-TB375FC-mute-LEDs.patch	drivers/input/keyboard/oneplus-pogo-kbd.c	GPL-2.0-only
+kernel/patches/7.3.6/0008-Input-oneplus-pogo-kbd-use-the-TB375FC-back-key-as-Esc.patch	drivers/input/keyboard/oneplus-pogo-kbd.c	GPL-2.0-only
 kernel/tb375fc-efi-kernel.patch	arch/arm64/kernel/setup.c	GPL-2.0-only
 kernel/tb375fc-efi-kernel.patch	drivers/firmware/efi/efi-init.c	GPL-2.0-only

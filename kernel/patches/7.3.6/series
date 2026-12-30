@@ -5,3 +5,4 @@
 0005-ASoC-mt6368-wait-for-the-microphones-to-settle.patch
 0006-arm64-dts-mt6897-rank-cpu7-as-the-fastest-core.patch
 0007-Input-oneplus-pogo-kbd-add-the-TB375FC-mute-LEDs.patch
+0008-Input-oneplus-pogo-kbd-use-the-TB375FC-back-key-as-Esc.patch

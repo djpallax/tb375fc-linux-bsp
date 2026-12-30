@@ -302,6 +302,9 @@ systemctl --user enable --now tb375fc-mute-leds
 
 El usuario confirmó que los dos LED funcionan.
 
+La tecla de arriba a la izquierda manda el uso `AC Back` y el teclado no tiene
+Esc. El parche 0008 la entrega como `KEY_ESC`.
+
 ### Consumo con pantalla apagada
 
 La medición se hizo desenchufada, tomando voltaje y corriente de

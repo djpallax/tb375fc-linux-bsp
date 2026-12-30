@@ -1,0 +1,63 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Agus Palla <46696969+djpallax@users.noreply.github.com>
+Date: Wed, 30 Dec 2026 04:35:32 -0300
+Subject: [PATCH] Input: oneplus-pogo-kbd - use the TB375FC back key as Esc
+
+The top left key of the keyboard sends the consumer usage AC Back, and
+there is no Esc key. Report it as KEY_ESC, as its place suggests.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ drivers/input/keyboard/oneplus-pogo-kbd.c | 11 +++++++----
+ 1 file changed, 7 insertions(+), 4 deletions(-)
+
+diff --git a/drivers/input/keyboard/oneplus-pogo-kbd.c b/drivers/input/keyboard/oneplus-pogo-kbd.c
+index 1060449..c5c6de0 100644
+--- a/drivers/input/keyboard/oneplus-pogo-kbd.c
++++ b/drivers/input/keyboard/oneplus-pogo-kbd.c
+@@ -157,6 +157,7 @@
+ #define POGO_FEAT_BACKLIGHT	BIT(1)
+ #define POGO_FEAT_TABLET_SWITCH	BIT(2)
+ #define POGO_FEAT_MUTE_LEDS	BIT(3)
++#define POGO_FEAT_ESC_KEY	BIT(4)	/* "back" sits in the place of Esc */
+ 
+ struct pogo_kbd;
+ 
+@@ -256,7 +257,7 @@ static const struct pogo_kbd_hw pogo_iceland_hw = {
+ static const struct pogo_kbd_hw pogo_tb375fc_hw = {
+ 	.proto = &pogo_tc_proto,
+ 	.features = POGO_FEAT_WAKE_NOTIFY | POGO_FEAT_TABLET_SWITCH |
+-		    POGO_FEAT_MUTE_LEDS,
++		    POGO_FEAT_MUTE_LEDS | POGO_FEAT_ESC_KEY,
+ 	.tp_max_x = 2944,
+ 	.tp_max_y = 1840,
+ 	.tp_fingers = 4,
+@@ -678,10 +679,12 @@ static void owb_tc_report_keys(struct pogo_kbd *kb, const u8 *data, unsigned int
+ 	pogo_report_keys(kb, rep);
+ }
+ 
+-static int pogo_media_keycode(u16 usage)
++static int pogo_media_keycode(struct pogo_kbd *kb, u16 usage)
+ {
+ 	int i;
+ 
++	if (usage == 0x224 && kb->hw->features & POGO_FEAT_ESC_KEY)
++		return KEY_ESC;
+ 	for (i = 0; i < ARRAY_SIZE(pogo_media_keys); i++)
+ 		if (pogo_media_keys[i].usage == usage)
+ 			return pogo_media_keys[i].keycode;
+@@ -705,12 +708,12 @@ static void pogo_report_media(struct pogo_kbd *kb, const u8 *rep)
+ 		int code;
+ 
+ 		if (old && !pogo_media_has(rep, old)) {
+-			code = pogo_media_keycode(old);
++			code = pogo_media_keycode(kb, old);
+ 			if (code)
+ 				input_report_key(input, code, 0);
+ 		}
+ 		if (new && !pogo_media_has(kb->old_media, new)) {
+-			code = pogo_media_keycode(new);
++			code = pogo_media_keycode(kb, new);
+ 			if (code)
+ 				input_report_key(input, code, 1);
+ 			else

@@ -114,6 +114,12 @@ SPDX-FileCopyrightText = ["2026 TB375FC contributors", "2026 buntOS contributors
 SPDX-License-Identifier = "GPL-2.0-only"
 
 [[annotations]]
+path = ["kernel/patches/7.3.6/0008-Input-oneplus-pogo-kbd-use-the-TB375FC-back-key-as-Esc.patch"]
+precedence = "override"
+SPDX-FileCopyrightText = ["2026 TB375FC contributors", "2026 buntOS contributors", "Linux contributors listed in the source files and provenance/buntos.tsv"]
+SPDX-License-Identifier = "GPL-2.0-only"
+
+[[annotations]]
 path = ["kernel/tb375fc-efi-kernel.patch"]
 precedence = "override"
 SPDX-FileCopyrightText = ["2026 TB375FC contributors", "2026 buntOS contributors", "Linux contributors listed in the source files and provenance/buntos.tsv"]

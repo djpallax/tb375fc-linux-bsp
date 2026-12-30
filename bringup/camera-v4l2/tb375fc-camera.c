@@ -172,6 +172,8 @@
 #define LENS_ADDR		0x0c
 #define LENS_POSITION		0x03
 #define LENS_MAX		1023
+#define LENS_REST		512	/* no current: where it is without power */
+#define LENS_STOP		430	/* from here up it sits on its stop, at infinity */
 #define LENS_SPEED		10	/* per millisecond */
 #define LENS_MODE		0xed
 #define LENS_MODE_ADVANCED	0xab
@@ -503,13 +505,14 @@ static void lens_init(struct cam *cam)
 
 	if (lens_reg(cam, buf, sizeof(buf)))
 		dev_warn(cam->dev, "lens does not answer\n");
-	cam->lens = 0;
+	cam->lens = LENS_REST;
 	cam->lens_travel = 0;
 }
 
 /*
  * Speeds up and brakes: a lens that starts or stops at once can be heard. It
- * rests on a stop at 0, and has to leave it and land there slower still.
+ * has to leave its stop and land there slower still. 0 is the far end: cutting
+ * the power there lets the spring throw it back.
  */
 static void lens_move(struct cam *cam, int position)
 {
@@ -519,7 +522,7 @@ static void lens_move(struct cam *cam, int position)
 	while (cam->lens != position) {
 		int left = abs(position - cam->lens), next;
 
-		speed = min(speed + 2, clamp(cam->lens / 20, 2, LENS_SPEED));
+		speed = min(speed + 2, clamp((LENS_STOP - cam->lens) / 10, 2, LENS_SPEED));
 		while (speed > 2 && speed * (speed + 2) / 4 > left)
 			speed -= 2;
 		speed = min(speed, left);
@@ -537,9 +540,9 @@ static void lens_move(struct cam *cam, int position)
 #define BLACK		16	/* of a pixel, in the 8 bits that are kept */
 #define AF_DEFAULT	350
 #define AF_FIRST	100
-#define AF_LAST		900
+#define AF_LAST		440
 #define AF_STEP		40
-#define AF_SCAN_STEP	50
+#define AF_SCAN_STEP	30
 
 /*
  * Neither the contrast of the middle of the frame nor the shares of the
@@ -644,7 +647,7 @@ static int af_top(struct cam *cam)
 static void af_climb_step(struct cam *cam, u64 now)
 {
 	int next = cam->lens + cam->af_dir;
-	bool end = next < 0 || next > LENS_MAX;
+	bool end = next < 0 || next > AF_LAST;
 
 	cam->af_low = min(cam->af_low, now);
 	if (now > cam->af_peak + cam->af_peak / 32) {
@@ -1289,7 +1292,7 @@ static void stream_stop(struct cam *cam)
 	cancel_work_sync(&cam->af_work);
 	lens = cam->lens;
 	if (cam->n == REAR)
-		lens_move(cam, 0);
+		lens_move(cam, LENS_REST);
 	sensor_off(cam);
 
 	ret = sv_stop(cam);
@@ -1893,7 +1896,7 @@ static int camera_register(struct cam *cam, unsigned int n)
 	if (n == REAR) {
 		v4l2_ctrl_new_std(hdl, &camera_ctrl_ops, V4L2_CID_FOCUS_AUTO, 0, 1, 1, 1);
 		v4l2_ctrl_new_std(hdl, &camera_ctrl_ops, V4L2_CID_FOCUS_ABSOLUTE,
-				  0, LENS_MAX, 1, 0);
+				  0, LENS_MAX, 1, LENS_REST);
 		cam->af_auto = true;
 	}
 	ret = v4l2_fwnode_device_parse(&c->client->dev, &props);

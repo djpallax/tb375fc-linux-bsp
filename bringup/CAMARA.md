@@ -952,8 +952,7 @@ cámaras y muestra la trasera a 30 cuadros por segundo.
 - **Enfoque.** Solo la trasera tiene motor (GT9772B, 0x0c en i2c4,
   posición de 0 a 1023 en el registro 3). La frontal es de foco fijo.
   libcamera por software no enfoca, así que el driver busca el máximo
-  contraste al empezar y cuando cambia la escena. El lente se mueve en
-  pasos de 50 y vuelve a 0 al cerrar, porque los saltos se oyen.
+  contraste al empezar y cuando cambia la escena.
 - **Suspensión.** Con la cámara en uso, el driver la rechaza.
 
 Instalación en la tablet:
@@ -1006,6 +1005,19 @@ suspende las cámaras a 1 s de quedar libres, no a los 5. Cerrándola
 entre 45 y 68 ms y abriéndola 1,8 s después, fallaban seis de seis y
 ahora ninguna. Reabrirla antes de ese segundo todavía puede fallar.
 
+### Reposo de la lente
+
+La lente golpeaba al prender y al apagar la cámara. Medido con la imagen,
+el motor trabaja en los dos sentidos: sin corriente la lente se apoya en
+el tope de infinito, que ocupa de 425 a 1023, y 0 es el extremo opuesto.
+El driver la dejaba en 0, así que al prender saltaba de punta a punta y
+al cortar la alimentación el resorte la devolvía. El de Lenovo también
+baja a 0, en pasos de 100.
+
+Ahora parte de 512 y vuelve ahí antes de apagar. La imagen no cambia con
+la primera orden. El enfoque busca entre 100 y 440, ya que más arriba la
+lente no se mueve.
+
 ### Reinicio con el decodificador de video
 
 La tablet se reinició al detener la cámara trasera, unos segundos después
@@ -1035,7 +1047,7 @@ nitidez dependía de la exposición: al subirla el programa, se repetía
 el barrido con la escena quieta.
 
 - La lente acelera y frena, con pasos de hasta 10 por milisegundo (2
-  cerca del tope de reposo, donde golpeaba al prender y apagar), y
+  cerca del tope), y
   usa el modo avanzado del GT9772B (0xed = 0xab), como el driver de
   Lenovo. Empieza en el último foco.
 - Busca alrededor de donde está, en pasos de 40, y calcula el máximo con
